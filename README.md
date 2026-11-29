@@ -28,6 +28,14 @@ Abra o endereço mostrado no terminal. Depois que o app carregar, o cenário dem
 3. Em **Guia DAS**, toque em **Marcar como pago**. O status muda para **Paga**; o app só registra uma declaração, não executa pagamentos.
 4. Em **Resumo**, mostre o gráfico e a projeção. Para o pitch: anotar uma venda agora atualiza o caixa e ajuda a perceber cedo quando o faturamento se aproxima do limite.
 
+No painel, edite a **Meta mensal de faturamento** e acompanhe quanto falta para alcançá-la. A meta fica neste dispositivo, separada por perfil. Os alertas aparecem a partir de **70%** e **90%** do teto. Em **Movimentações recentes**, filtre por categoria ou toque em um lançamento para abrir e compartilhar o **Recibo** (no navegador, quando necessário, ele é copiado como texto). O recibo não é um documento fiscal.
+
+O cartão do DAS mostra a última competência encerrada, com o prazo estimado no dia 20 do mês seguinte, ajustado para o próximo dia útil quando cai no fim de semana. Consulte a guia oficial para confirmar a data, inclusive quando houver feriados.
+
+## Página de apresentação
+
+Abra `landing/index.html` no navegador. A página é responsiva e funciona sem instalação, build ou recursos externos. Os links da demo apontam para este repositório.
+
 ## Conta real opcional (Supabase)
 
 1. Crie um projeto no Supabase e, em **SQL Editor**, execute `supabase/schema.sql` uma vez.

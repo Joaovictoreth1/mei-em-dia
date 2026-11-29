@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import type { ComponentProps, ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -29,18 +30,26 @@ export function Brand() {
 export function Button({ label, onPress, icon, secondary, busy, disabled }: {
   label: string; onPress: () => void; icon?: IconName; secondary?: boolean; busy?: boolean; disabled?: boolean;
 }) {
+  const scale = useSharedValue(1);
+  const feedback = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
-      disabled={disabled || busy} onPress={() => { haptic(); onPress(); }}
-      className={`min-h-[50px] flex-row items-center justify-center gap-2 rounded-2xl px-4 py-2 active:opacity-75 ${secondary ? 'border border-line bg-white' : 'bg-brand'} ${disabled ? 'opacity-50' : ''}`}>
-      {busy ? <ActivityIndicator color={secondary ? '#14664e' : '#fff'} /> : icon && <Icon name={icon} color={secondary ? '#14664e' : '#fff'} />}
-      <Text className={`text-center text-[15px] font-bold ${secondary ? 'text-brand' : 'text-white'}`}>{label}</Text>
-    </Pressable>
+    <Animated.View style={feedback}>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
+        disabled={disabled || busy} onPress={() => { haptic(); onPress(); }}
+        onPressIn={() => { scale.value = withTiming(0.982, { duration: 100, reduceMotion: ReduceMotion.System }); }}
+        onPressOut={() => { scale.value = withTiming(1, { duration: 150, reduceMotion: ReduceMotion.System }); }}
+        className={`min-h-[50px] flex-row items-center justify-center gap-2 rounded-2xl px-4 py-2 active:opacity-75 ${secondary ? 'border border-line bg-white' : 'bg-brand'} ${disabled ? 'opacity-50' : ''}`}>
+        {busy ? <ActivityIndicator color={secondary ? '#14664e' : '#fff'} /> : icon && <Icon name={icon} color={secondary ? '#14664e' : '#fff'} />}
+        <Text className={`text-center text-[15px] font-bold ${secondary ? 'text-brand' : 'text-white'}`}>{label}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
-export function Screen({ children, showNav = false, keyboard = false }: { children: ReactNode; showNav?: boolean; keyboard?: boolean }) {
-  return (
+export function Screen({ children, showNav = false, keyboard = false, avoidKeyboard = false }: {
+  children: ReactNode; showNav?: boolean; keyboard?: boolean; avoidKeyboard?: boolean;
+}) {
+  const body = (
     <SafeAreaView className="flex-1 bg-canvas">
       <ScrollView className="flex-1" keyboardShouldPersistTaps={keyboard ? 'handled' : 'never'}>
         <View className="mx-auto w-full max-w-[620px] gap-5 px-5 pb-7 pt-5 sm:px-8 sm:pt-8">{children}</View>
@@ -48,6 +57,7 @@ export function Screen({ children, showNav = false, keyboard = false }: { childr
       {showNav && <Navigation />}
     </SafeAreaView>
   );
+  return avoidKeyboard ? <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>{body}</KeyboardAvoidingView> : body;
 }
 
 const tabs = [
