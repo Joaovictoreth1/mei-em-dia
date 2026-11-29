@@ -99,6 +99,9 @@
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}}
   </style>
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./finance.js"></script>
+  <script defer src="./site.js"></script>
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -116,20 +119,20 @@
       <a class="logo" href="#" aria-label="MEI em Dia — início"><span class="logo-mark"><svg aria-hidden="true" class="icon"><use href="#checks"/></svg></span> MEI em Dia</a>
       <nav class="nav-links" aria-label="Navegação principal">
         <a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a>
-        <a class="button" href="https://github.com/Joaovictoreth1/mei-em-dia">Acessar a demo <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+        <button class="button" type="button" data-demo>Acessar a demo <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></button>
       </nav>
     </header>
-    <main>
+    <main id="landing">
       <section class="hero" aria-labelledby="titulo">
         <div class="hero-copy">
           <span class="eyebrow"><svg aria-hidden="true" class="icon"><use href="#spark"/></svg> Feito para quem empreende</span>
           <h1 id="titulo">Seu negócio em dia. <span>Sua cabeça em paz.</span></h1>
           <p>Registre vendas e despesas, acompanhe a meta do mês e saiba quando o DAS vence ou o faturamento se aproxima do limite.</p>
           <div class="hero-actions">
-            <a class="button lime" href="https://github.com/Joaovictoreth1/mei-em-dia">Testar a demo no GitHub <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+            <button class="button lime" type="button" data-demo>Testar a demo <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></button>
             <a class="button outline" href="#como-funciona">Como funciona</a>
           </div>
-          <small>O GitHub tem as instruções para rodar. O modo demo não exige cadastro.</small>
+          <small>Comece com dados de exemplo. O cadastro da demo fica só neste navegador e não pede senha.</small>
         </div>
         <div class="mock" aria-hidden="true">
           <div class="phone">
@@ -169,17 +172,124 @@
       <section class="section" id="como-funciona">
         <header><span class="eyebrow">Experimente em três etapas</span><h2>Teste com um negócio de exemplo</h2></header>
         <ol class="grid steps">
-          <li class="step"><span class="num" aria-hidden="true">1</span><h3>Entre como demo</h3><p>Explore a confeitaria da Ana Souza, em Recife, sem criar conta.</p></li>
+          <li class="step"><span class="num" aria-hidden="true">1</span><h3>Faça o cadastro rápido</h3><p>Veja um caixa de exemplo personalizado para o seu negócio, sem criar senha.</p></li>
           <li class="step"><span class="num" aria-hidden="true">2</span><h3>Lance uma venda</h3><p>Registre um Pix e veja o caixa e a meta mudarem na hora.</p></li>
           <li class="step"><span class="num" aria-hidden="true">3</span><h3>Olhe para frente</h3><p>Confira o DAS, o gráfico de faturamento e o que falta até o teto anual.</p></li>
         </ol>
       </section>
-      <section class="final" aria-labelledby="final-title">
-        <div><span class="eyebrow">Projeto Hack Brazil</span><h2 id="final-title">Veja como a demo funciona</h2><p>Abra o repositório para seguir as instruções no Expo Go ou no navegador.</p></div>
-        <a class="button lime" href="https://github.com/Joaovictoreth1/mei-em-dia">Abrir no GitHub <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+      <section class="section" id="simuladores">
+        <header><span class="eyebrow">Ferramentas abertas</span><h2>Faça as contas antes de decidir</h2><p>Use os simuladores sem entrar na demo. Os resultados são estimativas.</p></header>
+        <div class="tool-grid">
+          <form class="web-card" id="limit-calculator">
+            <h3>Simulador do limite MEI</h3>
+            <label>Faturamento bruto já registrado (R$)<input name="income" inputmode="decimal" placeholder="Ex.: 35.000,00" required></label>
+            <label>Mês de abertura no ano, se aplicável
+              <select name="opening">
+                <option value="1">Ano completo ou janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+              </select>
+            </label>
+            <button class="button" type="submit">Simular meu limite</button>
+            <output class="form-output" id="limit-result" aria-live="polite"></output>
+          </form>
+          <form class="web-card" id="das-calculator">
+            <h3>Calculadora de DAS</h3>
+            <label>Salário mínimo da competência (R$)<input name="wage" inputmode="decimal" placeholder="Informe o valor oficial" required></label>
+            <label>Atividade
+              <select name="kind">
+                <option value="commerce">Comércio ou indústria</option><option value="services">Serviços</option><option value="both">Comércio e serviços</option>
+              </select>
+            </label>
+            <button class="button" type="submit">Estimar meu DAS</button>
+            <p class="fine">Regra geral: 5% do salário mínimo, mais ICMS e/ou ISS. Não inclui MEI caminhoneiro, juros ou multas.</p>
+            <output class="form-output" id="das-result" aria-live="polite"></output>
+          </form>
+        </div>
       </section>
+      <section class="section" id="perguntas">
+        <header><span class="eyebrow">Perguntas frequentes</span><h2>Antes de começar</h2></header>
+        <details><summary>Preciso cadastrar meu CNPJ?</summary><p>Não. A demo cria um perfil local para personalizar dados fictícios. Você pode usar um e-mail de exemplo.</p></details>
+        <details><summary>Onde ficam meus dados?</summary><p>O cadastro e os lançamentos ficam neste navegador. Se você usar o assistente online no painel, só atividade, UF e totais financeiros acompanham sua pergunta; não enviamos nome, empresa, e-mail ou detalhes dos lançamentos automaticamente.</p></details>
+        <details><summary>O assistente ou o site paga o DAS?</summary><p>Não. Você pode estimar o valor e registrar o pagamento depois de pagar pela guia oficial. O assistente oferece orientações gerais, não consultoria contábil.</p></details>
+      </section>
+      <section class="final" aria-labelledby="final-title">
+        <div><span class="eyebrow">Projeto Hack Brazil</span><h2 id="final-title">Veja como a demo funciona</h2><p>Crie seu perfil local e teste a ferramenta com um caixa de exemplo.</p></div>
+        <button class="button lime" type="button" data-demo>Testar a demo agora <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></button>
+      </section>
+    </main>
+    <main id="workspace" hidden>
+      <header class="workspace-head">
+        <div><span class="eyebrow">Espaço demo · Dados de exemplo</span><h1 id="welcome-user" tabindex="-1"></h1><p id="business-line"></p></div>
+        <button type="button" class="button secondary" id="logout">Sair da demo</button>
+      </header>
+      <p id="workspace-status" class="notice" role="status" hidden></p>
+      <section class="web-card balance">
+        <span class="eyebrow" id="balance-month"></span><p>Saldo do mês</p><strong id="balance"></strong>
+        <div class="balance-breakdown"><span>Entradas <b id="income"></b></span><span>Despesas <b id="expenses"></b></span></div>
+      </section>
+      <div class="workspace-actions">
+        <button type="button" class="button" id="add-entry">+ Nova transação</button>
+        <button type="button" class="button secondary" id="analyze">Analisar meu caixa</button>
+      </div>
+      <div class="metrics">
+        <section class="web-card"><h2>Limite anual do MEI</h2><div class="metric-value" id="annual"></div><progress id="annual-bar" max="100" aria-label="Limite anual usado"></progress><p class="metric-note" id="annual-alert"></p></section>
+        <section class="web-card"><h2 id="das-title">Guia DAS</h2><div class="metric-value" id="das-status"></div><p class="metric-note" id="das-reminder"></p><button type="button" class="button secondary" id="pay-das">Marcar como pago</button><p class="fine">Consulte a guia oficial. O app só registra o pagamento.</p></section>
+        <section class="web-card"><h2>Meta mensal</h2><div class="metric-value" id="goal-progress"></div><progress id="goal-bar" max="100" aria-label="Progresso da meta mensal"></progress><p class="metric-note" id="goal-note"></p><form class="inline-form" id="goal-form"><label>Nova meta (R$)<input name="goal" inputmode="decimal" required></label><button type="submit" class="button secondary">Salvar meta</button></form></section>
+      </div>
+      <section class="web-card transactions">
+        <div class="section-row"><div><span class="eyebrow">Seu caixa</span><h2>Movimentações</h2></div><label>Filtrar por categoria <select id="category-filter"><option value="">Todas</option></select></label></div>
+        <ul id="transaction-list" class="transaction-list"></ul>
+        <p class="fine" id="empty-transactions" hidden>Nenhuma movimentação nesta categoria.</p>
+      </section>
+      <section class="web-card report">
+        <span class="eyebrow">Resumo e impacto</span><h2>Faturamento mês a mês</h2>
+        <p id="projection"></p><ol id="monthly-chart" class="monthly-chart" aria-label="Entradas de cada mês"></ol>
+        <p class="fine">Projeção ilustrativa: média de janeiro até o mês atual × 12.</p>
+      </section>
+      <a href="#reset-demo" id="reset-demo" class="reset-link">Apagar dados desta demo</a>
     </main>
     <footer><span><strong>MEI em Dia</strong> · Hack Brazil</span><span><a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor">Portal oficial do MEI</a> · Confirme as regras do seu CNPJ.</span></footer>
   </div>
+  <dialog id="signup" aria-labelledby="signup-title">
+    <form id="signup-form">
+      <div class="section-row"><div><span class="eyebrow">Demo interativa</span><h2 id="signup-title">Crie seu perfil de demonstração</h2></div><button type="button" class="icon-button" data-close="signup" aria-label="Fechar cadastro">×</button></div>
+      <p>A demo usa dados fictícios. Seu perfil fica salvo só neste navegador.</p>
+      <div id="resume" class="notice" hidden><p id="resume-profile"></p><button type="button" class="button secondary" id="resume-demo">Continuar na minha demo</button></div>
+      <label>Seu nome<input name="person" autocomplete="name" maxlength="70" minlength="2" required></label>
+      <label>Nome do negócio<input name="business" autocomplete="organization" maxlength="70" minlength="2" required></label>
+      <label>Atividade<select name="activity" required><option value="">Selecione</option><option>Alimentação</option><option>Comércio</option><option>Beleza e bem-estar</option><option>Serviços</option><option>Artesanato</option><option>Outro</option></select></label>
+      <div class="dialog-fields"><label>Cidade<input name="city" autocomplete="address-level2" maxlength="60" minlength="2" required></label><label>UF<select name="uf" autocomplete="address-level1" required><option value="">UF</option></select></label></div>
+      <label>E-mail<input type="email" name="email" autocomplete="email" maxlength="120" placeholder="voce@exemplo.com" required></label>
+      <p class="fine">Não faremos login nem enviaremos e-mails. Você pode usar dados de exemplo.</p>
+      <p class="form-output" id="signup-error" role="alert"></p>
+      <button type="submit" class="button">Criar demo e abrir painel</button>
+    </form>
+  </dialog>
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <form id="entry-form">
+      <div class="section-row"><h2 id="entry-title">Nova transação</h2><button type="button" class="icon-button" data-close="entry-dialog" aria-label="Fechar transação">×</button></div>
+      <label>Tipo <select name="kind"><option value="income">Entrada</option><option value="expense">Despesa</option></select></label>
+      <label>Valor (R$)<input name="amount" inputmode="decimal" placeholder="Ex.: 180,00" required></label>
+      <label>Descrição<input name="description" maxlength="70" minlength="2" required></label>
+      <label>Categoria<select name="category" required></select></label>
+      <label>Forma de pagamento<select name="method"><option>Pix</option><option>Dinheiro</option></select></label>
+      <p class="form-output" id="entry-error" role="alert"></p>
+      <button type="submit" class="button">Salvar transação</button>
+    </form>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Apagar esta demo?</h2>
+      <p>Seu perfil, lançamentos e meta serão removidos deste navegador.</p>
+      <div class="dialog-actions"><button class="button secondary" value="cancelar" autofocus>Cancelar</button><button class="button" value="apagar">Apagar dados</button></div>
+    </form>
+  </dialog>
+  <button class="button chat-toggle" type="button" id="chat-toggle" aria-expanded="false" aria-controls="chat"><svg aria-hidden="true" class="icon"><use href="#spark"/></svg> Assistente MEI</button>
+  <section id="chat" class="chat web-card" aria-label="Assistente MEI" hidden>
+    <div class="section-row"><div><h2>Assistente MEI</h2><p class="fine" id="assistant-mode">Orientação geral, não contábil.</p></div><button class="icon-button" type="button" id="chat-close" aria-label="Fechar assistente">×</button></div>
+    <p class="fine">Na análise online, só usamos atividade, UF e totais do painel. Não digite dados pessoais ou bancários.</p>
+    <div class="messages" id="messages" role="log" aria-live="polite"><p class="message reply">Olá! Pode me perguntar sobre caixa, DAS, metas ou limite do MEI.</p></div>
+    <form id="chat-form"><label>Sua pergunta<input name="question" maxlength="600" placeholder="Ex.: Quanto falta para o limite?" required></label><button class="button" type="submit">Enviar</button></form>
+  </section>
+  <noscript><p class="wrap">Ative o JavaScript para usar o cadastro, os simuladores e o assistente.</p></noscript>
 </body>
 </html>
