@@ -51,6 +51,20 @@ test('configuração rejeita chave sem provedor reconhecível e URLs sem HTTPS',
   assert.equal(sanitizeInput({ question, context: { ...sample, annual: '71800' } }), null);
 });
 
+test('proxy NVIDIA usa a rota NIM e permite configurar o modelo', async t => {
+  const env = { API_KEY: 'chave-de-teste-nvidia', AI_PROVIDER: 'nvidia' };
+  assert.equal(configure({ ...env, AI_MODEL: 'google/gemma-3-4b-it' }).model, 'google/gemma-3-4b-it');
+  const base = await run(t, { env, fetcher: async (url, init) => {
+    assert.equal(url, 'https://integrate.api.nvidia.com/v1/chat/completions');
+    assert.equal(init.headers.Authorization, 'Bearer chave-de-teste-nvidia');
+    assert.equal(JSON.parse(init.body).model, 'google/gemma-3-12b-it');
+    return Response.json({ choices: [{ message: { content: 'Acompanhe as entradas e despesas.' } }] });
+  } });
+  const response = await post(base, { question, context: sample });
+  assert.equal(response.status, 200);
+  assert.match((await response.json()).answer, /Acompanhe as entradas e despesas/);
+});
+
 test('proxy encaminha contexto agregado, não devolve a chave e limita abuso', async t => {
   let attempts = 0;
   const base = await run(t, { env: environment, fetcher: async (url, init) => {
