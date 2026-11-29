@@ -10,6 +10,7 @@ export type Transaction = {
 };
 
 export const YEAR_LIMIT = 8_100_000;
+export const DEFAULT_GOAL = 700_000;
 export const CATEGORIES = {
   entrada: ['Vendas', 'Serviços', 'Outras entradas'],
   saida: ['Ingredientes', 'Embalagens', 'Transporte', 'Outras despesas'],
@@ -24,6 +25,39 @@ export const localDate = (date = new Date()) =>
 export const monthKey = (date = new Date()) => localDate(date).slice(0, 7);
 export const monthLabel = (date = new Date()) => new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
 export const dayLabel = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+export const fullDateLabel = (date: string) => `${dayLabel(date)}/${date.slice(0, 4)}`;
+
+export function limitStatus(annualCents: number): { percent: number; level: 'normal' | 'watch' | 'close' | 'reached' } {
+  const ratio = annualCents / YEAR_LIMIT;
+  const level = ratio >= 1 ? 'reached' : ratio >= 0.9 ? 'close' : ratio >= 0.7 ? 'watch' : 'normal';
+  return {
+    percent: Math.floor(annualCents * 100 / YEAR_LIMIT),
+    level,
+  };
+}
+
+export function goalProgress(income: number, goal: number) {
+  const percent = Math.floor(income / goal * 100);
+  return { percent, remaining: Math.max(0, goal - income), reached: income >= goal };
+}
+
+const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+
+export function dasDeadline(competence: Date, today: Date) {
+  const due = new Date(competence.getFullYear(), competence.getMonth() + 1, 20);
+  while (due.getDay() === 0 || due.getDay() === 6) due.setDate(due.getDate() + 1);
+  return { date: localDate(due), daysLeft: calendarDay(due) - calendarDay(today) };
+}
+
+export function trackedDas(today: Date, paidMonths: string[]) {
+  const competence = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const month = monthKey(competence);
+  return { month, label: monthLabel(competence), paid: paidMonths.includes(month), ...dasDeadline(competence, today) };
+}
+
+export function filterTransactions(transactions: Transaction[], category: string | null) {
+  return category === null ? transactions : transactions.filter((entry) => entry.category === category);
+}
 
 export function summarize(transactions: Transaction[], now = new Date()) {
   const month = monthKey(now);
