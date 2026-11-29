@@ -9,7 +9,7 @@ const providers = {
   groq: { base: 'https://api.groq.com/openai/v1', model: 'llama-3.1-8b-instant', type: 'chat' },
   openrouter: { base: 'https://openrouter.ai/api/v1', model: 'openrouter/free', type: 'chat' },
   mistral: { base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', type: 'chat' },
-  nvidia: { base: 'https://integrate.api.nvidia.com/v1', model: 'google/gemma-3-12b-it', type: 'chat' },
+  nvidia: { base: 'https://integrate.api.nvidia.com/v1', model: 'nvidia/nemotron-3.5-bolt-e4b', type: 'chat' },
   compatible: { type: 'chat' },
 };
 

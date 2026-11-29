@@ -57,7 +57,7 @@ test('proxy NVIDIA usa a rota NIM e permite configurar o modelo', async t => {
   const base = await run(t, { env, fetcher: async (url, init) => {
     assert.equal(url, 'https://integrate.api.nvidia.com/v1/chat/completions');
     assert.equal(init.headers.Authorization, 'Bearer chave-de-teste-nvidia');
-    assert.equal(JSON.parse(init.body).model, 'google/gemma-3-12b-it');
+    assert.equal(JSON.parse(init.body).model, 'nvidia/nemotron-3.5-bolt-e4b');
     return Response.json({ choices: [{ message: { content: 'Acompanhe as entradas e despesas.' } }] });
   } });
   const response = await post(base, { question, context: sample });
