@@ -34,7 +34,32 @@ O cartão do DAS mostra a última competência encerrada, com o prazo estimado n
 
 ## Página de apresentação
 
-Abra `landing/index.html` no navegador. A página é responsiva e funciona sem instalação, build ou recursos externos. Os links da demo apontam para este repositório.
+O site é responsivo e não precisa de build. Abra `landing/index.html` para usar a demo local, as calculadoras, o FAQ e as respostas por regras. Para usar o assistente com IA, rode o servidor Node (sem dependências adicionais):
+
+```sh
+cp .env.example .env
+node --env-file-if-exists=.env server/index.mjs
+```
+
+Abra **http://localhost:8091**. Em **Testar a demo**, preencha o cadastro rápido com dados de exemplo. Ele não cria uma conta remota nem envia e-mail; o perfil, a meta e os lançamentos ficam só no navegador. **Sair da demo** mantém o perfil; **Apagar dados desta demo** remove os dados deste navegador.
+
+Para habilitar a IA online, configure `API_KEY` e `AI_PROVIDER` no `.env` local ou no ambiente do servidor. Provedores: `openai`, `anthropic`, `google`, `groq`, `openrouter`, `mistral`, `nvidia` ou `compatible`. `AI_MODEL` permite alterar o modelo padrão. Para uma API compatível com OpenAI sem provedor predefinido, preencha também `AI_BASE_URL` com a URL base HTTPS e `AI_MODEL`. Reinicie o servidor após mudar a configuração.
+
+Para NVIDIA NIM, use `AI_PROVIDER=nvidia` e uma chave da NVIDIA com acesso à inferência hospedada. O servidor usa `https://integrate.api.nvidia.com/v1` com o modelo padrão `nvidia/nemotron-3.5-bolt-e4b`. Deixe `AI_BASE_URL` e `AI_MODEL` em branco para usar esses padrões.
+
+A chave de IA nunca vai para o navegador. Quando você pergunta ao assistente ou clica em **Analisar meu caixa**, o servidor encaminha a pergunta e, se houver um painel ativo, apenas atividade, UF e totais. Nome, negócio, e-mail, cidade e descrições de lançamentos não são enviados automaticamente. Não digite dados pessoais ou bancários no chat. Sem configuração, ou se o provedor falhar, o assistente mostra **Modo local** e responde com as regras do app. As respostas são informações gerais, não orientação contábil.
+
+### GitHub Pages
+
+Em **Settings → Pages**, mantenha **GitHub Actions** como fonte. A cada push em `main`, o workflow **Publish landing page** publica a pasta `landing/` no ambiente `github-pages`, sem depender da branch `gh-pages`. Com o workflow na `main`, você também pode executá-lo em **Actions → Publish landing page → Run workflow**.
+
+Após a primeira publicação bem-sucedida, o site estará em **https://joaovictoreth1.github.io/mei-em-dia/**. O GitHub Pages serve apenas os arquivos estáticos; o assistente desse endereço responde em **Modo local**, sem enviar a pergunta para um servidor.
+
+Para verificar também as funções da página e o proxy:
+
+```sh
+node --test tests/site.test.mjs
+```
 
 ## Conta real opcional (Supabase)
 
