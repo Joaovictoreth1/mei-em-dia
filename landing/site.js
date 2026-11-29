@@ -1,5 +1,6 @@
 (() => {
   const F = MeiFinance;
+  const T = MeiTools;
   const $ = id => document.getElementById(id);
   const put = (id, value) => { $(id).textContent = value; };
   const text = (tag, value, className) => {
@@ -30,6 +31,37 @@
     put(id, message);
     $(id).classList.toggle('error', error);
   };
+  const themeKey = 'mei-em-dia-theme';
+  const themePreference = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme(dark) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('theme-toggle').setAttribute('aria-pressed', String(dark));
+  }
+  function savedTheme() {
+    try { return localStorage.getItem(themeKey); } catch { return null; }
+  }
+  applyTheme((savedTheme() ?? (themePreference.matches ? 'dark' : 'light')) === 'dark');
+  themePreference.addEventListener('change', ({ matches }) => { if (!savedTheme()) applyTheme(matches); });
+  $('theme-toggle').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    applyTheme(dark);
+    try { localStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch {}
+  });
+  if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+    void navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  }
+  let installPrompt;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    $('install-app').hidden = false;
+  });
+  $('install-app').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    try { await installPrompt.prompt(); }
+    finally { installPrompt = null; $('install-app').hidden = true; }
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; $('install-app').hidden = true; });
   const appendOptions = (select, choices) => choices.forEach(value => select.add(new Option(value, value)));
   appendOptions(input('signup-form', 'uf'), F.UF);
   appendOptions($('category-filter'), [...F.CATEGORIES.income, ...F.CATEGORIES.expense]);
@@ -46,6 +78,7 @@
     const active = state.active && state.profile;
     $('landing').hidden = Boolean(active);
     $('workspace').hidden = !active;
+    $('skip-link').href = active ? '#workspace' : '#landing';
     for (const item of document.querySelectorAll('.nav-links a')) item.hidden = Boolean(active);
     for (const item of document.querySelectorAll('[data-demo]')) item.hidden = Boolean(active);
     if (active) {
@@ -169,6 +202,36 @@
     }));
   }
   $('category-filter').addEventListener('change', renderList);
+  $('export-csv').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([T.csv(state.entries)], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'mei-em-dia-lancamentos-' + F.dayKey(new Date()) + '.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    announce('Exportação CSV preparada com todos os lançamentos.');
+  });
+  function renderPrintReport() {
+    if (!state.active || !state.profile) return;
+    const now = new Date();
+    const totals = F.summarize(state.entries, now);
+    const rows = [];
+    for (const entry of state.entries) {
+      if (!entry.date.startsWith(F.monthKey(now) + '-')) continue;
+      const row = document.createElement('tr');
+      const amount = F.brl(entry.kind === 'income' ? entry.cents : -entry.cents);
+      row.append(...[F.shortDate(entry.date), entry.description, entry.category, entry.method, amount].map(value => text('td', value)));
+      rows.push(row);
+    }
+    put('print-title', 'Relatório mensal · ' + F.monthName.format(now) + ' de ' + now.getFullYear());
+    put('print-business', state.profile.business);
+    put('print-totals', 'Entradas: ' + F.brl(totals.income) + ' · Despesas: ' + F.brl(totals.expenses) + ' · Saldo: ' + F.brl(totals.balance));
+    $('print-rows').replaceChildren(...rows);
+    $('print-report').hidden = false;
+  }
+  window.addEventListener('beforeprint', renderPrintReport);
+  window.addEventListener('afterprint', () => { $('print-report').hidden = true; });
+  $('print-month').addEventListener('click', () => window.print());
   function entryCategories() {
     const select = input('entry-form', 'category');
     select.replaceChildren();
@@ -232,6 +295,66 @@
     if (!wage) { setOutput('das-result', 'Informe o salário mínimo oficial da competência.', true); return; }
     const estimate = F.dasEstimate(wage, input('das-calculator', 'kind').value);
     setOutput('das-result', 'DAS estimado: ' + F.brl(estimate) + '. Confirme na guia oficial.');
+  });
+
+  function clearPix() {
+    $('pix-result').hidden = true;
+    $('pix-code').value = '';
+    $('pix-qr').width = 0;
+    put('pix-error', '');
+    put('pix-status', '');
+  }
+  for (const button of document.querySelectorAll('[data-pix]')) button.addEventListener('click', () => {
+    $('pix-form').reset();
+    if (state.active) {
+      input('pix-form', 'recipient').value = state.profile.business;
+      input('pix-form', 'city').value = state.profile.city;
+    }
+    clearPix();
+    $('pix-dialog').showModal();
+  });
+  $('pix-dialog').addEventListener('close', () => { $('pix-form').reset(); clearPix(); });
+  $('pix-form').addEventListener('input', clearPix);
+  $('pix-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const entry = String(values.get('amount')).trim();
+    const amount = entry ? F.parseAmount(entry) : null;
+    if (entry && !amount) { put('pix-error', 'Informe um valor positivo com até duas casas decimais ou deixe em branco.'); return; }
+    const payload = T.pixPayload({
+      type: values.get('keyType'), key: values.get('key'), name: values.get('recipient'), city: values.get('city'), amount,
+    });
+    if (!payload) { put('pix-error', 'Confira o formato da chave Pix, o nome e a cidade do recebedor.'); return; }
+    const qr = qrcode(0, 'M');
+    qr.addData(payload);
+    qr.make();
+    const canvas = $('pix-qr');
+    const count = qr.getModuleCount(), size = 5, quiet = 4;
+    canvas.width = canvas.height = (count + 2 * quiet) * size;
+    const drawing = canvas.getContext('2d');
+    drawing.fillStyle = '#fff';
+    drawing.fillRect(0, 0, canvas.width, canvas.height);
+    drawing.fillStyle = '#000';
+    for (let y = 0; y < count; y++) {
+      for (let x = 0; x < count; x++) {
+        if (qr.isDark(y, x)) drawing.fillRect((x + quiet) * size, (y + quiet) * size, size, size);
+      }
+    }
+    $('pix-code').value = payload;
+    $('pix-result').hidden = false;
+    put('pix-status', 'QR Code e código Pix prontos. Confira o recebedor no seu banco antes de pagar.');
+    $('pix-code').focus();
+  });
+  $('copy-pix').addEventListener('click', async () => {
+    const code = $('pix-code');
+    try {
+      await navigator.clipboard.writeText(code.value);
+      put('pix-status', 'Código Pix copiado.');
+    } catch {
+      code.focus();
+      code.select();
+      put('pix-status', 'Código selecionado para copiar.');
+    }
   });
 
   let request = null;

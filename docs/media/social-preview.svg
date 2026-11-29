@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#103b2d"/><stop offset="1" stop-color="#172721"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1065" cy="123" r="269" fill="none" stroke="#317459" stroke-width="4"/>
+  <circle cx="1065" cy="123" r="317" fill="none" stroke="#265b48" stroke-width="2"/>
+  <rect x="82" y="78" width="62" height="62" rx="19" fill="#217b5c"/>
+  <path d="m96 110 11 11 25-26m-16 25 16-17" fill="none" stroke="#dff39a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="DejaVu Sans" font-weight="bold">
+    <text x="164" y="121" fill="#fff" font-size="33">MEI em Dia</text>
+    <text x="82" y="272" fill="#fff" font-size="69">Seu negócio em dia.</text>
+    <text x="82" y="355" fill="#dff39a" font-size="69">Sua cabeça em paz.</text>
+    <text x="82" y="438" fill="#c5ddd1" font-size="28" font-weight="normal">Caixa, meta, DAS e Pix em um só lugar.</text>
+    <rect x="82" y="497" width="252" height="55" rx="15" fill="#dff39a"/>
+    <text x="106" y="532" fill="#103b2d" font-size="23">DEMO GRATUITA</text>
+  </g>
+</svg>

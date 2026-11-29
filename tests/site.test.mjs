@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import finance from '../landing/finance.js';
+import tools from '../landing/tools.js';
 import { configure, sanitizeInput } from '../server/assistant.mjs';
 import { createSite } from '../server/index.mjs';
 
@@ -10,6 +11,27 @@ const question = 'Como está meu caixa?';
 const environment = { API_KEY: 'chave-de-teste', AI_PROVIDER: 'compatible', AI_MODEL: 'modelo-teste', AI_BASE_URL: 'https://example.test/v1' };
 const post = (base, data, extra) => fetch(base + '/api/assistente', {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...extra }, body: JSON.stringify(data),
+});
+
+test('Pix valida a chave e gera BR Code com campos EMV e CRC16 CCITT-FALSE', () => {
+  const charge = { type: 'email', key: 'pix@example.com', name: 'Ana MEI', city: 'São Pau', amount: 4990 };
+  const expected = '00020126370014br.gov.bcb.pix0115pix@example.com520400005303986540549.905802BR5907ANA MEI6007SAO PAU62070503***6304';
+  assert.equal(tools.crc16('123456789'), '29B1');
+  assert.equal(tools.pixPayload(charge), expected + 'DC4E');
+  assert.ok(!tools.pixPayload({ ...charge, amount: null }).includes('5405'));
+  assert.ok(tools.pixPayload({ ...charge, type: 'phone', key: '+55 (81) 99999-0000' }).includes('+5581999990000'));
+  assert.equal(tools.pixPayload({ ...charge, key: 'sem-arroba' }), null);
+  assert.equal(tools.pixPayload({ ...charge, amount: 0 }), null);
+});
+
+test('CSV exporta valores BRL, conserva aspas e não ativa fórmulas de planilha', () => {
+  const content = tools.csv([
+    { date: '2026-11-29', kind: 'income', description: 'Venda "feira"; Pix', category: 'Vendas', method: 'Pix', cents: 18000 },
+    { date: '2026-11-29', kind: 'expense', description: ' =1+1', category: 'Materiais', method: 'Dinheiro', cents: 4500 },
+  ]);
+  assert.equal(content, '\uFEFF"Data";"Tipo";"Descrição";"Categoria";"Pagamento";"Valor (R$)"\r\n' +
+    '"2026-11-29";"Entrada";"Venda ""feira""; Pix";"Vendas";"Pix";"180,00"\r\n' +
+    '"2026-11-29";"Despesa";"\' =1+1";"Materiais";"Dinheiro";"-45,00"\r\n');
 });
 
 async function run(t, options) {
@@ -34,6 +56,7 @@ test('calcula valores em reais, alerta do limite proporcional e DAS estimado', (
 
 test('soma apenas receitas no teto e transporta a competência do DAS entre anos', () => {
   const date = new Date(2027, 0, 21);
+  assert.equal(finance.monthKey(date), '2027-01');
   const base = finance.seed('Alimentação', date);
   const totals = finance.summarize(base, date);
   assert.equal(totals.income, 620_000);

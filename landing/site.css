@@ -77,3 +77,49 @@ footer{padding-bottom:68px}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:575px){.tool-grid,.metrics{grid-template-columns:1fr}.workspace-head{align-items:flex-start}.workspace-head>.button{font-size:.78rem;padding:7px 9px}.section-row{align-items:center}.transactions .section-row{align-items:start;flex-direction:column}.transactions .section-row label{width:100%}.dialog-actions{flex-wrap:wrap}.transaction-list li{font-size:.9rem}}
 @media(max-width:360px){.nav-links>.button{font-size:.79rem;padding-inline:9px}.hero-actions{flex-direction:column;align-items:stretch}}
+
+.skip-link{position:fixed;z-index:4;top:8px;left:8px;padding:10px 14px;background:var(--deep);color:white;border-radius:9px;transform:translateY(-150%)}
+.skip-link:focus{transform:none}
+.theme-toggle{display:grid;place-items:center;border:1px solid var(--line)}
+.theme-toggle[aria-pressed="true"]{background:var(--deep);color:var(--lime)}
+.nav-links{gap:clamp(6px,2.5vw,26px)}
+.nav-links>.theme-toggle{flex-shrink:0}
+.pix-promo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.report-actions{padding-top:12px;border-top:1px solid var(--line)}
+.pix-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pix-result{display:grid;gap:9px;margin-top:14px}
+.pix-result canvas{justify-self:center;background:#fff;max-width:100%;height:auto;image-rendering:pixelated}
+textarea{width:100%;min-height:46px;padding:8px 10px;border:1px solid #bfd1c6;border-radius:11px;background:#fcfefd;color:var(--ink);font:inherit;overflow-wrap:anywhere}
+textarea:focus-visible{outline:3px solid #237b59;outline-offset:3px}
+.print-report{display:none}
+
+:root[data-theme="dark"]{color-scheme:dark;--paper:#101b17;--ink:#eaf5ee;--muted:#b4c9be;--line:#365247;--green:#89dbc0;--surface:#1c2c25;--raised:#263d32;--field:#17251f;--focus:#a8efcc}
+[data-theme="dark"] :is(.fact,.feature,.web-card,#perguntas details,dialog,.button.secondary){background:var(--surface)}
+[data-theme="dark"] :is(.steps,.notice,.message,.icon-button,.feature .mark,.button.secondary:hover){background:var(--raised);color:var(--ink)}
+[data-theme="dark"] :is(.balance,.message.question){background:var(--deep);color:#fff}
+[data-theme="dark"] :is(input,select,textarea){background:var(--field);border-color:#57766a}
+[data-theme="dark"] :is(.logo-mark,.step .num,.button:not(.lime,.outline,.secondary)){background:#176b51;color:white}
+[data-theme="dark"] :is(.form-output.error,.reset-link,.transaction-list .exp){color:#ffba94}
+[data-theme="dark"] [data-tone="watch"]{--progress:#e69b52;color:#ffc38a}
+[data-theme="dark"] :is([data-tone="close"],[data-tone="reached"]){--progress:#ea8184;color:#ffb1b2}
+[data-theme="dark"] progress,[data-theme="dark"] progress::-webkit-progress-bar{background:var(--raised)}
+[data-theme="dark"] .monthly-chart li:last-child .chart-bar{background:#58c19a}
+[data-theme="dark"] :is(a,button,input,select,textarea,summary):focus-visible{outline-color:var(--focus)}
+[data-theme="dark"] .phone-screen{--ink:#142721;--muted:#4a625a;--line:#dce8df;--green:#14664e}
+
+@media(max-width:575px){.site-nav{gap:8px}.nav-links>.button{padding-inline:9px}.nav-links>.button .icon{display:none}}
+@media(max-width:360px){.site-nav .logo{font-size:1rem;gap:5px}.site-nav .logo-mark{width:31px;height:31px}.pix-fields{grid-template-columns:1fr}}
+
+@media print{
+  @page{margin:13mm}
+  body:has(#print-report:not([hidden])){background:#fff;color:#141414;font-size:10pt}
+  body:has(#print-report:not([hidden])) :is(.wrap>:not(.print-report),.skip-link,.chat-toggle,.chat,dialog){display:none!important}
+  body:has(#print-report:not([hidden])) .wrap{width:100%;margin:0}
+  .print-report:not([hidden]){display:block}
+  .print-report header{margin-bottom:12pt}
+  .print-report table{width:100%;border-collapse:collapse;margin:12pt 0}
+  .print-report caption{text-align:left;font-weight:700;margin-bottom:5pt}
+  .print-report :is(th,td){text-align:left;border-bottom:1px solid #ccc;padding:5pt;overflow-wrap:anywhere}
+  .print-report tr{break-inside:avoid}
+  .print-report :is(th,td):last-child{text-align:right;white-space:nowrap}
+}

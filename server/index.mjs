@@ -9,6 +9,14 @@ const files = new Map([
   ['/site.css', ['site.css', 'text/css; charset=utf-8']],
   ['/site.js', ['site.js', 'text/javascript; charset=utf-8']],
   ['/finance.js', ['finance.js', 'text/javascript; charset=utf-8']],
+  ['/tools.js', ['tools.js', 'text/javascript; charset=utf-8']],
+  ['/vendor/qrcode.js', ['vendor/qrcode.js', 'text/javascript; charset=utf-8']],
+  ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json; charset=utf-8']],
+  ['/service-worker.js', ['service-worker.js', 'text/javascript; charset=utf-8']],
+  ['/icons/mei.svg', ['icons/mei.svg', 'image/svg+xml']],
+  ['/icons/mei-192.png', ['icons/mei-192.png', 'image/png']],
+  ['/icons/mei-512.png', ['icons/mei-512.png', 'image/png']],
+  ['/icons/social-preview.png', ['icons/social-preview.png', 'image/png']],
 ]);
 const sharedHeaders = {
   'X-Content-Type-Options': 'nosniff',

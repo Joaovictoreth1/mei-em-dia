@@ -1,84 +1,122 @@
-# MEI em Dia
+<div align="center">
+  <img src="landing/icons/mei-192.png" alt="Marca MEI em Dia" width="88">
+  <h1>MEI em Dia</h1>
+  <p><strong>Seu negócio em dia. Sua cabeça em paz.</strong></p>
+  <p>Caixa, meta, limite anual e DAS em um só lugar. Um projeto para o Hack Brazil.</p>
+  <a href="https://github.com/Joaovictoreth1/mei-em-dia/actions/workflows/ci.yml"><img src="https://github.com/Joaovictoreth1/mei-em-dia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/Joaovictoreth1/mei-em-dia/actions/workflows/publish-landing.yml"><img src="https://github.com/Joaovictoreth1/mei-em-dia/actions/workflows/publish-landing.yml/badge.svg?branch=main" alt="GitHub Pages"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licença-MIT-14664e" alt="Licença MIT"></a>
+  <a href="https://expo.dev/"><img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo" alt="Expo SDK 58"></a>
+  <p><a href="https://joaovictoreth1.github.io/mei-em-dia/"><strong>Testar o site</strong></a> · <a href="#rodar-localmente">Rodar localmente</a> · <a href="#pitch-em-60-segundos">Pitch</a></p>
+</div>
 
-MVP do Hack Brazil para microempreendedores individuais. Acompanhe o caixa, o faturamento anual e o registro do DAS sem depender de planilhas. A demo apresenta Ana Souza, confeiteira em Recife (PE), e funciona sem conta ou credenciais.
+## Da venda ao controle do ano
 
-## Rodar agora
+O MEI em Dia ajuda o microempreendedor a separar entradas e despesas, acompanhar a meta do mês e perceber cedo quando o faturamento se aproxima do teto. O site abre uma demo com dados fictícios personalizados, sem senha; o aplicativo Expo inclui uma demo de um toque com Ana Souza, confeiteira em Recife (PE).
 
-Use Node.js 22.13+ (recomendado: Node.js 24), npm e o Expo Go compatível com o SDK 58.
+![Demonstração do site: cadastro, painel, tema escuro e cobrança Pix](docs/media/site-demo.webp)
+
+| Painel e resumo do caixa | Tema escuro | Cobrança Pix |
+| --- | --- | --- |
+| ![Painel com entradas e despesas](docs/media/site-painel.png) | ![Painel no tema escuro](docs/media/site-escuro.png) | ![QR Code Pix e código copia e cola](docs/media/site-pix.png) |
+
+## O que você pode fazer
+
+| No site | No aplicativo Expo |
+| --- | --- |
+| Registrar entradas e despesas em Pix ou dinheiro, filtrar categorias e conferir saldo, faturamento, meta e projeção. | Entrar na demo em um toque ou usar uma conta Supabase opcional; registrar, filtrar e compartilhar recibos de lançamentos. |
+| Conferir o DAS, registrar que foi pago e acompanhar alertas aos 70%, 90% e 100% do teto. | Acompanhar a meta mensal, os alertas de limite, a guia DAS e o resumo anual. |
+| Exportar todos os lançamentos em CSV ou imprimir um relatório mensal, inclusive para salvar em PDF. | Usar dados demonstrativos no dispositivo sem serviço externo. |
+| Gerar um QR Code e um Pix copia e cola, usar as calculadoras abertas e pedir ao **Assistente MEI** uma análise do caixa. | Usar a experiência gerenciada pelo Expo no celular ou no navegador. |
+| Instalar o PWA em navegadores compatíveis, usar o site offline após a primeira visita e alternar entre temas claro e escuro. | — |
+
+O gerador Pix cria um código, mas **não recebe nem confirma pagamentos**. A chave é processada no navegador e não faz parte dos dados salvos. Use chaves fictícias durante a demonstração e não pague os códigos de exemplo. O registro de DAS não paga a guia. O limite anual geral de R$ 81.000 pode ser proporcional no ano de abertura; calendário, valor e regras devem ser confirmados na fonte oficial. A projeção, o assistente e os relatórios não substituem orientação contábil.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    Usuario["Microempreendedor"] --> Web["Site / PWA estático"]
+    Usuario --> Expo["App Expo"]
+    Pages["GitHub Pages"] --> Web
+    Web --> Browser["Perfil e lançamentos no navegador"]
+    Web --> Offline["Cache offline + assistente por regras"]
+    Web -. "Se o proxy estiver disponível" .-> Proxy["Servidor Node"]
+    Proxy --> IA["NVIDIA NIM ou outro provedor"]
+    Expo --> Storage["Zustand + AsyncStorage"]
+    Expo -. "Conta opcional" .-> Supabase["Supabase Auth + Postgres / RLS"]
+```
+
+- **Web:** HTML, CSS, JavaScript, Web App Manifest e Service Worker, sem build. O QR Code usa uma cópia local de `qrcode-generator` ([licença](landing/vendor/LICENSE-qrcode-generator.txt)).
+- **Mobile:** Expo SDK 58, Expo Router, React Native, TypeScript, NativeWind, Zustand, TanStack Query, AsyncStorage e Expo Haptics.
+- **Servidor:** Node.js, sem dependências de runtime adicionais para o site. O proxy mantém a chave de API fora do navegador.
+- **Qualidade:** ESLint, Prettier e testes com Node.js; o GitHub Actions verifica instalação, tipos, testes e lint.
+
+| Pasta | Responsabilidade |
+| --- | --- |
+| `landing/` | Site, regras de caixa, Pix, CSV, tema, manifest e cache offline. |
+| `app/` e `src/` | Rotas Expo, componentes, sessão e serviços do app. |
+| `server/` | Servidor estático e proxy opcional do Assistente MEI. |
+| `supabase/` | Esquema e políticas de acesso para contas remotas. |
+| `tests/` | Regras financeiras, Pix, CSV e comportamento do proxy. |
+
+## Rodar localmente
+
+Use Node.js 22.13+ (recomendado: Node.js 24) e npm.
+
+### App no celular ou na web
 
 ```sh
 npm ci
 npx expo start
 ```
 
-Abra o QR code no Expo Go no Android ou na câmera do iPhone, com o computador e o celular na mesma rede. Se a rede bloquear o acesso, tente `npx expo start --tunnel`. A versão do Expo Go instalada precisa suportar o SDK 58; se sua loja ainda tiver outra versão, use a opção web abaixo.
+Abra o QR Code com um Expo Go compatível com SDK 58. Se a rede bloquear a conexão, tente `npx expo start --tunnel`. Para abrir a versão web do app, execute `npm run web`.
 
-Para usar no navegador:
+A demo não precisa de Supabase. Para habilitar **Já tenho uma conta**, execute `supabase/schema.sql` no SQL Editor, crie um usuário em **Authentication → Users** e configure `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` no `.env`. Não use uma chave de serviço no app. Reinicie o Expo.
+
+### Site e PWA
 
 ```sh
-npx expo start --web
+node server/index.mjs
 ```
 
-Abra o endereço mostrado no terminal. Depois que o app carregar, o cenário demo não depende de chamadas externas. Os lançamentos e o estado do DAS do modo demo ficam salvos neste dispositivo ou navegador.
+Abra **http://localhost:8091/**. É possível abrir `landing/index.html` direto no navegador para a demo estática, mas a instalação e o cache do PWA precisam de **HTTPS ou localhost**. Em navegadores que oferecerem a instalação, use **Instalar app** no rodapé ou a opção de instalação do navegador. O cache offline fica disponível depois que o service worker termina de salvar os arquivos na primeira visita.
 
-## Caminho da demo
-
-1. Toque em **Entrar como Usuário Demo**. Veja o saldo do mês e o consumo do teto anual.
-2. Em **Nova transação**, digite `18000` no valor (a máscara mostra **R$ 180,00**), informe “Encomenda de brigadeiros” e salve. O saldo e o lançamento aparecem no painel.
-3. Em **Guia DAS**, toque em **Marcar como pago**. O status muda para **Paga**; o app só registra uma declaração, não executa pagamentos.
-4. Em **Resumo**, mostre o gráfico e a projeção. Para o pitch: anotar uma venda agora atualiza o caixa e ajuda a perceber cedo quando o faturamento se aproxima do limite.
-
-No painel, edite a **Meta mensal de faturamento** e acompanhe quanto falta para alcançá-la. A meta fica neste dispositivo, separada por perfil. Os alertas aparecem a partir de **70%** e **90%** do teto. Em **Movimentações recentes**, filtre por categoria ou toque em um lançamento para abrir e compartilhar o **Recibo** (no navegador, quando necessário, ele é copiado como texto). O recibo não é um documento fiscal.
-
-O cartão do DAS mostra a última competência encerrada, com o prazo estimado no dia 20 do mês seguinte, ajustado para o próximo dia útil quando cai no fim de semana. Consulte a guia oficial para confirmar a data, inclusive quando houver feriados.
-
-## Página de apresentação
-
-O site é responsivo e não precisa de build. Abra `landing/index.html` para usar a demo local, as calculadoras, o FAQ e as respostas por regras. Para usar o assistente com IA, rode o servidor Node (sem dependências adicionais):
+### IA online opcional
 
 ```sh
 cp .env.example .env
 node --env-file-if-exists=.env server/index.mjs
 ```
 
-Abra **http://localhost:8091**. Em **Testar a demo**, preencha o cadastro rápido com dados de exemplo. Ele não cria uma conta remota nem envia e-mail; o perfil, a meta e os lançamentos ficam só no navegador. **Sair da demo** mantém o perfil; **Apagar dados desta demo** remove os dados deste navegador.
+Antes de iniciar, configure `API_KEY` e `AI_PROVIDER` no `.env` local ou no ambiente do servidor. Para NVIDIA NIM, use `AI_PROVIDER=nvidia`; o modelo padrão é `nvidia/nemotron-3.5-bolt-e4b`. `AI_MODEL` muda o modelo e `AI_BASE_URL` configura o endpoint de uma API `compatible`. O [arquivo de exemplo](.env.example) lista as opções sem credenciais.
 
-Para habilitar a IA online, configure `API_KEY` e `AI_PROVIDER` no `.env` local ou no ambiente do servidor. Provedores: `openai`, `anthropic`, `google`, `groq`, `openrouter`, `mistral`, `nvidia` ou `compatible`. `AI_MODEL` permite alterar o modelo padrão. Para uma API compatível com OpenAI sem provedor predefinido, preencha também `AI_BASE_URL` com a URL base HTTPS e `AI_MODEL`. Reinicie o servidor após mudar a configuração.
-
-Para NVIDIA NIM, use `AI_PROVIDER=nvidia` e uma chave da NVIDIA com acesso à inferência hospedada. O servidor usa `https://integrate.api.nvidia.com/v1` com o modelo padrão `nvidia/nemotron-3.5-bolt-e4b`. Deixe `AI_BASE_URL` e `AI_MODEL` em branco para usar esses padrões.
-
-A chave de IA nunca vai para o navegador. Quando você pergunta ao assistente ou clica em **Analisar meu caixa**, o servidor encaminha a pergunta e, se houver um painel ativo, apenas atividade, UF e totais. Nome, negócio, e-mail, cidade e descrições de lançamentos não são enviados automaticamente. Não digite dados pessoais ou bancários no chat. Sem configuração, ou se o provedor falhar, o assistente mostra **Modo local** e responde com as regras do app. As respostas são informações gerais, não orientação contábil.
+O proxy encaminha a pergunta e, no painel, somente atividade, UF e indicadores resumidos. Nome, e-mail e lançamentos individuais não são enviados automaticamente. Não digite dados pessoais ou bancários. Se a IA não estiver configurada, a rede estiver indisponível ou o site estiver no GitHub Pages, o assistente responde em **Modo local**.
 
 ### GitHub Pages
 
-Em **Settings → Pages**, mantenha **GitHub Actions** como fonte. A cada push em `main`, o workflow **Publish landing page** publica a pasta `landing/` no ambiente `github-pages`, sem depender da branch `gh-pages`. Com o workflow na `main`, você também pode executá-lo em **Actions → Publish landing page → Run workflow**.
+Mantenha **Settings → Pages → GitHub Actions** como fonte. O workflow **Publish landing page** publica `landing/` em pushes para `main` no ambiente `github-pages`; também pode ser acionado em **Actions → Publish landing page → Run workflow**. A demo no [endereço público](https://joaovictoreth1.github.io/mei-em-dia/) não precisa de segredos e não executa o proxy Node.
 
-Após a primeira publicação bem-sucedida, o site estará em **https://joaovictoreth1.github.io/mei-em-dia/**. O GitHub Pages serve apenas os arquivos estáticos; o assistente desse endereço responde em **Modo local**, sem enviar a pergunta para um servidor.
+## Pitch em 60 segundos
 
-Para verificar também as funções da página e o proxy:
+1. **Problema:** uma venda no Pix ou uma compra em dinheiro costuma ficar longe da planilha. O MEI só vê o efeito no fim do mês.
+2. **Demonstração:** entre na demo, lance uma venda e mostre saldo, meta e alerta mudando juntos. Depois gere uma cobrança Pix fictícia ou exporte o caixa.
+3. **Impacto:** compare o faturamento com o teto anual e confira a próxima ação no assistente, sem depender de internet para as funções principais.
 
-```sh
-node --test tests/site.test.mjs
-```
+## Próximos passos
 
-## Conta real opcional (Supabase)
+- Validar os fluxos com MEIs de atividades diferentes.
+- Melhorar a personalização dos relatórios e permitir selecionar o mês e o período da exportação.
+- Avaliar tema escuro e exportação de arquivo CSV também no aplicativo Expo.
 
-1. Crie um projeto no Supabase e, em **SQL Editor**, execute `supabase/schema.sql` uma vez.
-2. Habilite login com e-mail e senha e crie um usuário em **Authentication → Users**. A interface não inclui cadastro nem recuperação de senha.
-3. Copie `.env.example` para `.env` e preencha `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a URL do projeto e sua chave pública. Não use a chave de serviço. Reinicie o Expo.
-4. Toque em **Já tenho uma conta** e entre com o usuário criado. A conta começa sem lançamentos e o banco restringe cada registro ao titular (RLS). Os dados simulados nunca são enviados ao banco.
-
-O limite anual geral usado no MVP é R$ 81.000 e pode ser proporcional no ano de abertura. O valor do DAS na demo é fictício; consulte a guia oficial para pagar e confirmar o valor e o vencimento. A projeção é ilustrativa e não substitui orientação contábil.
-
-## Estrutura e verificações
-
-- `app/`: quatro rotas e composição dos provedores.
-- `src/components/`: navegação, componentes reutilizáveis e estados de carregamento, vazio e erro.
-- `src/services/`: Supabase Auth, persistência remota e cache TanStack Query; demo com dados locais e latência simulada.
-- `src/store/`: sessão demo e lançamentos persistidos via Zustand + AsyncStorage.
-- `src/utils/`: máscara/formatadores BRL, cálculos e dados seed.
+## Contribuir
 
 ```sh
+npm ci
 npm run typecheck
 npm test
+npm run lint
 ```
+
+Veja [como contribuir](CONTRIBUTING.md). O projeto usa a [licença MIT](LICENSE).

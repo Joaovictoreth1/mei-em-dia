@@ -87,7 +87,7 @@ const MeiFinance = (() => {
       })),
     ];
   }
-  return { LIMIT, GOAL, CATEGORIES, UF, labels, brl, dayKey, shortDate, monthName, parseAmount, limit, openingLimit, dasEstimate, das, summarize, seed };
+  return { LIMIT, GOAL, CATEGORIES, UF, labels, brl, dayKey, shortDate, monthKey, monthName, parseAmount, limit, openingLimit, dasEstimate, das, summarize, seed };
 })();
 
 if (typeof module !== 'undefined') module.exports = MeiFinance;
