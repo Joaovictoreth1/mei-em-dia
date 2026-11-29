@@ -1,18 +1,30 @@
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { GoalCard, Progress, Reveal } from '../src/components/DashboardCards';
 import { Protected } from '../src/components/Protected';
+import { Receipt } from '../src/components/Receipt';
 import { Brand, Button, Card, celebrate, Feedback, haptic, Heading, Icon, Screen, StateCard } from '../src/components/ui';
 import { useLedger, usePayDas } from '../src/services/ledger';
 import { signOut, useSession } from '../src/services/supabase';
 import { useMeiStore } from '../src/store/useMeiStore';
-import { brl, dayLabel, monthKey, monthLabel, summarize, YEAR_LIMIT, type Transaction } from '../src/utils/finance';
+import { brl, CATEGORIES, dayLabel, DEFAULT_GOAL, filterTransactions, limitStatus, monthLabel, summarize, trackedDas, YEAR_LIMIT, type Transaction } from '../src/utils/finance';
 import { DAS_EXAMPLE, demoProfile } from '../src/utils/seed';
 
-function RecentTransaction({ entry }: { entry: Transaction }) {
+const allCategories = [...CATEGORIES.entrada, ...CATEGORIES.saida];
+const limitMessages = {
+  normal: null,
+  watch: 'Atenção: você já usou pelo menos 70% do limite anual.',
+  close: 'Alerta: você já usou pelo menos 90% do limite. Planeje os próximos recebimentos.',
+  reached: 'Você atingiu ou ultrapassou o limite anual. Busque orientação contábil.',
+};
+
+function RecentTransaction({ entry, onOpen }: { entry: Transaction; onOpen: () => void }) {
   const income = entry.kind === 'entrada';
   return (
-    <View className="flex-row items-center gap-3 border-t border-line py-3">
+    <Pressable accessibilityRole="button" accessibilityLabel={`Ver recibo: ${entry.title}`} onPress={() => { haptic(); onOpen(); }}
+      className="min-h-[52px] flex-row items-center gap-3 border-t border-line py-3 active:bg-canvas">
       <View className={`h-10 w-10 items-center justify-center rounded-xl ${income ? 'bg-mint' : 'bg-orange-50'}`}>
         <Icon name={income ? 'arrow-down-outline' : 'arrow-up-outline'} color={income ? '#14664e' : '#9a3412'} />
       </View>
@@ -21,7 +33,8 @@ function RecentTransaction({ entry }: { entry: Transaction }) {
         <Text className="text-xs leading-5 text-muted">{entry.category} · {entry.method} · {dayLabel(entry.date)}</Text>
       </View>
       <Text className={`text-right text-sm font-extrabold ${income ? 'text-brand' : 'text-ink'}`}>{income ? '+' : '−'}{brl(entry.cents)}</Text>
-    </View>
+      <Icon name="chevron-forward-outline" size={15} />
+    </Pressable>
   );
 }
 
@@ -31,20 +44,33 @@ function Dashboard() {
   const notice = useMeiStore((state) => state.notice);
   const setNotice = useMeiStore((state) => state.setNotice);
   const session = useSession();
+  const profile = demo ? 'demo' : session.data?.user.id ?? '';
+  const goal = useMeiStore((state) => state.goals[profile] ?? DEFAULT_GOAL);
+  const setGoal = useMeiStore((state) => state.setGoal);
+  const [category, setCategory] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<Transaction | null>(null);
   const ledger = useLedger();
   const pay = usePayDas();
   const exit = useMutation({ mutationFn: signOut, onSuccess: () => { setDemo(false); router.replace('/'); } });
   const displayName = demo ? demoProfile.name : session.data?.user.user_metadata.full_name;
   const firstName = typeof displayName === 'string' ? displayName.trim().split(/\s+/)[0] : '';
   const now = new Date();
-  const month = monthKey(now);
   const entries = ledger.data?.transactions ?? [];
-  const paid = ledger.data?.paidMonths.includes(month);
+  const filtered = filterTransactions(entries, category);
+  const das = trackedDas(now, ledger.data?.paidMonths ?? []);
+  const dayCount = Math.abs(das.daysLeft);
+  const dueDate = dayLabel(das.date);
+  const days = `${dayCount} ${dayCount === 1 ? 'dia' : 'dias'}`;
+  const reminder = das.daysLeft === 0 ? `Vencimento estimado: hoje (${dueDate}).`
+    : das.daysLeft < 0 ? `Prazo estimado passou há ${days} (${dueDate}).` : `Faltam ${days} para o vencimento estimado (${dueDate}).`;
   const totals = summarize(entries, now);
-  const percent = Math.round(totals.usage * 100);
+  const limit = limitStatus(totals.annual);
+  const limitTone = limit.level === 'normal' ? 'brand' : limit.level === 'watch' ? 'watch' : 'close';
+  const limitMessage = limitMessages[limit.level];
+  const limitBadge = limitTone === 'brand' ? 'bg-mint text-brand' : limitTone === 'watch' ? 'bg-orange-100 text-orange-900' : 'bg-red-50 text-red-800';
 
   return (
-    <Screen showNav>
+    <Screen showNav keyboard avoidKeyboard>
       <View className="flex-row items-center justify-between">
         <Brand />
         <Pressable accessibilityRole="button" accessibilityLabel="Sair" disabled={exit.isPending}
@@ -61,7 +87,8 @@ function Dashboard() {
         <StateCard title="Não foi possível carregar seu caixa" detail="Confira sua conexão e tente novamente." retry={() => void ledger.refetch()} />
       ) : (
         <>
-          <View className="gap-3 rounded-[26px] bg-deep p-5 sm:p-6">
+          <Reveal>
+            <View className="gap-3 rounded-[26px] bg-deep p-5 sm:p-6">
             <View className="flex-row items-center justify-between gap-2">
               <Text className="text-[11px] font-extrabold uppercase tracking-[1.5px] text-accent">Caixa de {monthLabel(now)}</Text>
               <View className="rounded-xl bg-white/10 p-2"><Icon name="wallet-outline" color="#dcf394" size={19} /></View>
@@ -80,42 +107,59 @@ function Dashboard() {
                 <Text className="text-base font-bold text-white">{brl(totals.expense)}</Text>
               </View>
             </View>
-          </View>
+            </View>
+          </Reveal>
           <Button label="Nova transação" icon="add" onPress={() => { setNotice(null); router.replace('/transacao'); }} />
           <Card>
             <View className="flex-row items-center justify-between gap-2">
               <Text accessibilityRole="header" className="flex-1 text-base font-extrabold text-ink">Limite anual do MEI</Text>
-              <Text className={`rounded-full px-3 py-1 text-xs font-extrabold ${percent >= 80 ? 'bg-orange-100 text-orange-900' : 'bg-mint text-brand'}`}>{percent}% utilizado</Text>
+              <Text className={`rounded-full px-3 py-1 text-xs font-extrabold ${limitBadge}`}>{limit.percent}% utilizado</Text>
             </View>
-            <View accessibilityRole="progressbar" accessibilityLabel="Uso do limite anual"
-              accessibilityValue={{ now: Math.min(percent, 100), min: 0, max: 100, text: `${percent}%` }} className="h-2.5 overflow-hidden rounded-full bg-canvas">
-              <View className={`h-full rounded-full ${percent >= 80 ? 'bg-orange-600' : 'bg-brand'}`} style={{ width: `${Math.min(percent, 100)}%` }} />
-            </View>
+            <Progress label="Uso do limite anual" percent={limit.percent} tone={limitTone} />
             <Text className="text-sm text-muted">{brl(totals.annual)} de {brl(YEAR_LIMIT)} em faturamento bruto</Text>
-            {percent >= 80 && <Text className="text-sm font-semibold text-orange-900">{percent >= 100 ? 'Você atingiu ou ultrapassou o limite anual. Busque orientação contábil.' : 'Você está se aproximando do limite anual.'}</Text>}
+            {limitMessage && <Text role="status" className={`text-sm font-semibold ${limitTone === 'watch' ? 'text-orange-900' : 'text-red-800'}`}>{limitMessage}</Text>}
           </Card>
           <Card>
             <View className="flex-row items-center gap-3">
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-mint"><Icon name="calendar-outline" /></View>
               <View className="flex-1">
-                <Text accessibilityRole="header" className="text-base font-extrabold text-ink">Guia DAS de {monthLabel(now)}</Text>
+                <Text accessibilityRole="header" className="text-base font-extrabold text-ink">Guia DAS de {das.label}</Text>
                 <Text className="text-xs leading-5 text-muted">{demo ? `Valor de exemplo: ${brl(DAS_EXAMPLE)}` : 'Consulte o valor na guia oficial.'}</Text>
               </View>
-              <Text className={`rounded-full px-3 py-1 text-xs font-bold ${paid ? 'bg-mint text-brand' : 'bg-orange-100 text-orange-900'}`}>{paid ? 'Paga' : 'Pendente'}</Text>
+              <Text className={`rounded-full px-3 py-1 text-xs font-bold ${das.paid ? 'bg-mint text-brand' : 'bg-orange-100 text-orange-900'}`}>{das.paid ? 'Paga' : 'Pendente'}</Text>
             </View>
-            <Text className="text-sm text-muted">{paid ? 'Pagamento registrado no controle do mês.' : 'Já pagou a guia? Marque abaixo. O app não realiza pagamentos.'}</Text>
-            {!paid && <Button secondary label="Marcar como pago" icon="checkmark" busy={pay.isPending}
-              onPress={() => pay.mutate(month, { onSuccess: celebrate })} />}
+            {!das.paid && <Text className={`text-sm font-bold ${das.daysLeft <= 5 ? 'text-orange-900' : 'text-ink'}`}>{reminder}</Text>}
+            <Text className="text-sm text-muted">{das.paid ? 'Pagamento registrado no controle do mês.' : 'Consulte a guia oficial para confirmar a data. O app não realiza pagamentos.'}</Text>
+            {!das.paid && <Button secondary label="Marcar como pago" icon="checkmark" busy={pay.isPending}
+              onPress={() => pay.mutate(das.month, { onSuccess: celebrate })} />}
             {pay.isError && <Feedback error message="Não foi possível marcar a guia. Tente novamente." />}
           </Card>
+          <Reveal delay={90}>
+            <GoalCard income={totals.income} goal={goal} onSave={(cents) => setGoal(profile, cents)} />
+          </Reveal>
           {entries.length ? (
             <Card>
               <Text accessibilityRole="header" className="text-base font-extrabold text-ink">Movimentações recentes</Text>
-              <View>{entries.slice(0, 4).map((entry) => <RecentTransaction key={entry.id} entry={entry} />)}</View>
+              <Text className="text-sm text-muted">Filtre por categoria ou toque em um lançamento para ver o recibo.</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {[null, ...allCategories].map((item) => (
+                  <Pressable key={item ?? 'all'} accessibilityRole="button" accessibilityState={{ selected: item === category }}
+                    onPress={() => { haptic(); setCategory(item); }}
+                    className={`min-h-[44px] justify-center rounded-xl border px-3 py-2 ${item === category ? 'border-brand bg-mint' : 'border-line bg-white'}`}>
+                    <Text className={`text-sm font-bold ${item === category ? 'text-brand' : 'text-muted'}`}>{item ?? 'Todas'}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {filtered.length ? (
+                <View>{filtered.slice(0, 4).map((entry) => <RecentTransaction key={entry.id} entry={entry} onOpen={() => setReceipt(entry)} />)}</View>
+              ) : (
+                <StateCard title="Nenhuma movimentação nesta categoria" detail="Escolha outra categoria ou selecione Todas para voltar à lista." />
+              )}
             </Card>
           ) : <StateCard title="Nenhuma transação ainda" detail="Use Nova transação para registrar sua primeira venda ou despesa." />}
         </>
       )}
+      {receipt && <Receipt entry={receipt} onClose={() => setReceipt(null)} />}
     </Screen>
   );
 }
