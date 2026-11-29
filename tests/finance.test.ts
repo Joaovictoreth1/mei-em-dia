@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { brl, localDate, monthKey, parseCents, summarize, YEAR_LIMIT, type Transaction } from '../src/utils/finance.ts';
+import { brl, dasDeadline, filterTransactions, goalProgress, limitStatus, localDate, monthKey, parseCents, summarize, trackedDas, YEAR_LIMIT, type Transaction } from '../src/utils/finance.ts';
 
 test('converte o campo de valor em centavos e formata em reais', () => {
   assert.equal(parseCents('R$ 1.234,56'), 123456);
@@ -33,4 +33,38 @@ test('calcula saldo, entradas brutas e projeção sem misturar anos ou meses fut
   assert.equal(report.remaining, YEAR_LIMIT - 180000);
   assert.equal(summarize([entry('2026-03-10', YEAR_LIMIT + 1)], now).remaining, 0);
   assert.equal(summarize([], now).projected, 0);
+});
+
+test('alerta exatamente nos limiares de 70%, 90% e 100% do teto', () => {
+  assert.deepEqual(limitStatus(5_669_999), { percent: 69, level: 'normal' });
+  assert.deepEqual(limitStatus(5_670_000), { percent: 70, level: 'watch' });
+  assert.deepEqual(limitStatus(7_289_999), { percent: 89, level: 'watch' });
+  assert.deepEqual(limitStatus(7_290_000), { percent: 90, level: 'close' });
+  assert.deepEqual(limitStatus(YEAR_LIMIT), { percent: 100, level: 'reached' });
+});
+
+test('calcula progresso da meta sem saldo restante negativo', () => {
+  assert.deepEqual(goalProgress(6_200_00, 7_000_00), { percent: 88, remaining: 80_000, reached: false });
+  assert.deepEqual(goalProgress(730_000, 700_000), { percent: 104, remaining: 0, reached: true });
+});
+
+test('acompanha a última competência concluída, inclusive virada de ano e fins de semana', () => {
+  const sunday = new Date(2026, 11, 20, 23);
+  assert.deepEqual(dasDeadline(new Date(2026, 10, 1), sunday), { date: '2026-12-21', daysLeft: 1 });
+  assert.equal(trackedDas(sunday, []).month, '2026-11');
+  assert.equal(trackedDas(sunday, ['2026-11']).paid, true);
+  assert.equal(trackedDas(new Date(2026, 11, 21), []).daysLeft, 0);
+  assert.equal(trackedDas(new Date(2026, 11, 22), []).daysLeft, -1);
+  const january = trackedDas(new Date(2027, 0, 19), []);
+  assert.equal(january.month, '2026-12');
+  assert.equal(january.date, '2027-01-20');
+});
+
+test('filtra a categoria sem alterar a ordem e admite resultado vazio', () => {
+  const sale: Transaction = { id: 'x', title: 'Bolo', date: '2026-11-10', cents: 3000, kind: 'entrada', category: 'Vendas', method: 'Pix' };
+  const expense: Transaction = { ...sale, id: 'y', kind: 'saida', category: 'Embalagens' };
+  const entries = [sale, expense];
+  assert.deepEqual(filterTransactions(entries, null), entries);
+  assert.deepEqual(filterTransactions(entries, 'Embalagens'), [expense]);
+  assert.deepEqual(filterTransactions(entries, 'Transporte'), []);
 });

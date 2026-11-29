@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103b2d">
+  <meta name="description" content="MEI em Dia: organize vendas e despesas, acompanhe sua meta e monitore o limite anual e o DAS. Um projeto Hack Brazil.">
+  <title>MEI em Dia — Controle do seu negócio</title>
+  <style>
+    :root{color-scheme:light;--paper:#f4f7f2;--ink:#142721;--muted:#4a625a;--line:#dce8df;--green:#14664e;--deep:#103b2d;--lime:#dff39a;--white:#fff}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit}
+    a:focus-visible{outline:3px solid #237b59;outline-offset:5px}
+    h1,h2,h3,p{margin:0}
+    .wrap{width:min(100% - 48px,1120px);margin-inline:auto}
+    .icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .logo{display:inline-flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:850;letter-spacing:-.05em;text-decoration:none}
+    .logo-mark{width:36px;height:36px;background:var(--green);color:white;border-radius:11px;display:grid;place-items:center}
+    .site-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:19px}
+    .nav-links{display:flex;align-items:center;gap:26px}
+    .nav-links>a:not(.button){font-weight:700;font-size:.9rem;color:var(--muted);text-decoration:none}
+    .nav-links>a:hover:not(.button){color:var(--green);text-decoration:underline}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 18px;background:var(--green);border:1px solid transparent;border-radius:12px;color:white;text-decoration:none;font-weight:800;font-size:.92rem;transition:transform .18s,background .18s}
+    .button:hover{transform:translateY(-2px);background:#0e543f}
+    .button:active{transform:none}
+    .button.lime{background:var(--lime);color:var(--deep)}
+    .button.lime:hover{background:#efffc3}
+    .button.outline{background:transparent;color:white;border-color:#5b8677}
+    .button.outline:hover{background:#285145}
+    .button:focus-visible{outline-offset:3px}
+    .hero a:focus-visible,.final a:focus-visible{outline-color:white}
+    .hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.13fr .87fr;align-items:center;gap:34px;min-height:520px;padding:55px 62px;border-radius:30px;background:radial-gradient(ellipse at 100% 24%,#246853 0%,transparent 62%),var(--deep);color:var(--white)}
+    .hero::before{content:"";position:absolute;width:420px;aspect-ratio:1;right:-62px;top:-175px;border-radius:50%;border:1px solid #5a9380;opacity:.28;box-shadow:0 0 0 37px #5a93802c,0 0 0 74px #5a93802c;pointer-events:none}
+    .hero-copy,.mock{position:relative}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:850;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+    .hero .eyebrow{background:#ffffff13;border:1px solid #ffffff21;color:var(--lime);border-radius:100px;padding:7px 12px}
+    .hero h1{margin:17px 0;font-size:clamp(2.8rem,5.3vw,4.85rem);line-height:.99;letter-spacing:-.075em;font-weight:900}
+    .hero h1 span{display:block;color:var(--lime)}
+    .hero p{color:#dcebe4;max-width:430px;font-size:1.05rem}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+    .hero small{display:block;margin-top:14px;color:#c0d9cd;font-size:.78rem}
+    .mock{width:min(100%,269px);margin:auto;isolation:isolate}
+    .phone{padding:11px;border-radius:35px;background:#142b24;box-shadow:inset 0 0 0 1px #a7c9ad5d,0 25px 55px #061f18a8;text-align:left}
+    .phone-screen{min-height:371px;padding:12px;border-radius:27px;background:#f5f8f3;color:var(--ink);font-size:.71rem}
+    .notch{width:63px;height:13px;border-radius:100px;background:#182b25;margin:0 auto 13px}
+    .phone-header,.mock-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+    .phone-header{font-size:.72rem;font-weight:850}
+    .phone-app-mark{display:inline-grid;place-items:center;background:var(--green);color:white;border-radius:6px;width:19px;height:19px;margin-right:4px}
+    .phone-app-mark .icon{width:13px;height:13px}
+    .phone-screen h2{margin:10px 0 1px;font-weight:900;font-size:1.16rem;letter-spacing:-.05em}
+    .phone-screen p{font-size:.68rem;color:var(--muted)}
+    .mock-balance{margin-top:9px;border-radius:14px;background:var(--deep);color:white;padding:10px 11px}
+    .mock-balance p{color:#bde5d3}
+    .mock-balance .sum{display:block;font-size:1.47rem;letter-spacing:-.05em;font-weight:900}
+    .mock-split{margin-top:7px;padding-top:5px;border-top:1px solid #ffffff2b;color:#dcebe4}
+    .mock-split strong{color:var(--lime)}
+    .mock-card{margin-top:7px;border:1px solid var(--line);border-radius:11px;padding:7px 8px;background:white}
+    .mock-card strong{font-size:.69rem}
+    .mock-card p{font-size:.62rem;margin-top:4px}
+    .mock-pill{border-radius:20px;padding:2px 5px;background:#e2f2e7;color:var(--green);font-weight:850;font-size:.57rem}
+    .mock-bar{height:5px;background:#e8eeea;border-radius:20px;margin-top:5px;overflow:hidden}
+    .mock-bar::before{content:"";display:block;width:86%;height:100%;background:#dc791b;border-radius:20px}
+    .mock-bar.goal::before{width:89%;background:#2b8864}
+    .float-tag{position:absolute;right:-56px;bottom:40px;background:var(--lime);border-radius:12px;color:var(--deep);font-weight:850;font-size:.78rem;padding:9px 11px;display:flex;align-items:center;gap:5px;box-shadow:0 8px 30px #1a453a44}
+    .float-tag .icon{width:15px;height:15px}
+    .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .fact{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px 20px}
+    .fact strong{display:block;color:var(--green);font-size:1.65rem;letter-spacing:-.055em;line-height:1.15;font-weight:900}
+    .fact p{margin-top:4px;color:var(--muted);font-size:.85rem}
+    .section{padding-top:76px}
+    .section h2,.final h2{margin:7px 0 10px;font-size:clamp(2.05rem,5vw,3.15rem);line-height:1.04;letter-spacing:-.062em;font-weight:900}
+    .section header>p{color:var(--muted);max-width:630px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:23px}
+    .feature{min-height:155px;padding:19px;border:1px solid var(--line);border-radius:16px;background:white}
+    .feature .mark{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;background:#e3f4e8;color:#1c684e;margin-bottom:11px}
+    .feature h3,.step h3{font-size:1.03rem;font-weight:850;letter-spacing:-.02em}
+    .feature p,.step p{margin-top:4px;color:var(--muted);font-size:.91rem}
+    .steps{padding:26px;margin-top:20px;border-radius:20px;background:#e7efe8;list-style:none}
+    .step .num{display:grid;place-items:center;width:34px;height:34px;margin-bottom:10px;border-radius:100px;background:var(--green);color:white;font-weight:850}
+    .final{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:65px;background:var(--deep);color:white;border-radius:24px;padding:30px}
+    .final .eyebrow{color:var(--lime)}
+    .final h2{font-size:clamp(1.9rem,4vw,2.55rem)}
+    .final p{color:#d4e9df;max-width:550px}
+    .final .button{white-space:nowrap}
+    footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:30px;padding:20px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+    footer a{color:var(--green);font-weight:750;text-underline-offset:3px}
+    @media(max-width:900px){.hero{padding:45px 34px;gap:22px}.float-tag{right:-20px}}
+    @media(max-width:690px){
+      .wrap{width:calc(100% - 28px)}.site-nav{padding-block:13px}.nav-links>a:not(.button){display:none}
+      .hero{grid-template-columns:1fr;padding:28px 19px 30px;min-height:0;gap:26px;border-radius:22px}
+      .hero::before{right:-290px;top:160px}.hero h1{margin:14px 0;font-size:clamp(2.45rem,12vw,3.8rem)}
+      .hero p{font-size:.95rem}.hero-actions{margin-top:18px}.hero small{margin-top:10px}
+      .mock{width:min(100% - 25px,242px)}.phone-screen{min-height:350px}.float-tag{right:-13px;font-size:.68rem}
+      .facts,.grid{grid-template-columns:1fr}.facts{gap:7px;margin-top:9px}.fact{padding:13px 15px}.fact strong{font-size:1.45rem}
+      .section{padding-top:47px}.grid{gap:8px;margin-top:15px}.feature{min-height:0;padding:15px}
+      .steps{gap:18px;padding:17px}.final{align-items:flex-start;flex-direction:column;margin-top:40px;padding:20px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}}
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="checks" viewBox="0 0 24 24"><path d="m2 12 5 5L18 6m-5 9 2 2 7-8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 19h18M6 15v-3m6 3V8m6 7V4"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v5m8-5v5m-7 7 2 2 4-4"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h15V8H6a2 2 0 0 1 0-4m14 8h-4a2 2 0 0 0 0 4h4"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c4-3 7 3 14 0v11c-7 3-10-3-14 0"/></symbol>
+    <symbol id="receipt" viewBox="0 0 24 24"><path d="M6 21V3l3 2 3-2 3 2 3-2v18l-3-2-3 2-3-2zm3-11h6m-6 4h6"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"/></symbol>
+  </svg>
+  <div class="wrap">
+    <header class="site-nav">
+      <a class="logo" href="#" aria-label="MEI em Dia — início"><span class="logo-mark"><svg aria-hidden="true" class="icon"><use href="#checks"/></svg></span> MEI em Dia</a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a>
+        <a class="button" href="https://github.com/Joaovictoreth1/mei-em-dia">Acessar a demo <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="titulo">
+        <div class="hero-copy">
+          <span class="eyebrow"><svg aria-hidden="true" class="icon"><use href="#spark"/></svg> Feito para quem empreende</span>
+          <h1 id="titulo">Seu negócio em dia. <span>Sua cabeça em paz.</span></h1>
+          <p>Registre vendas e despesas, acompanhe a meta do mês e saiba quando o DAS vence ou o faturamento se aproxima do limite.</p>
+          <div class="hero-actions">
+            <a class="button lime" href="https://github.com/Joaovictoreth1/mei-em-dia">Testar a demo no GitHub <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+            <a class="button outline" href="#como-funciona">Como funciona</a>
+          </div>
+          <small>O GitHub tem as instruções para rodar. O modo demo não exige cadastro.</small>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="notch"></div>
+              <div class="phone-header"><span><span class="phone-app-mark"><svg class="icon"><use href="#checks"/></svg></span> MEI em Dia</span><span class="mock-pill">DEMO</span></div>
+              <h2>Olá, Ana!</h2><p>Confeitaria · Recife, PE</p>
+              <div class="mock-balance"><p>Saldo do mês</p><strong class="sum">R$ 5.612,50</strong><div class="mock-row mock-split"><span>Entradas · <strong>R$ 6.380</strong></span><span>Despesas · R$ 767,50</span></div></div>
+              <div class="mock-card"><div class="mock-row"><strong>Limite anual do MEI</strong><span class="mock-pill">88% utilizado</span></div><div class="mock-bar"></div><p>Atenção ao faturamento do ano.</p></div>
+              <div class="mock-card"><div class="mock-row"><strong>Meta mensal</strong><span class="mock-pill">89%</span></div><div class="mock-bar goal"></div></div>
+              <div class="mock-card"><div class="mock-row"><strong>Guia DAS</strong><span class="mock-pill">Paga</span></div><p>Pagamento registrado.</p></div>
+            </div>
+          </div>
+          <div class="float-tag"><svg class="icon"><use href="#checks"/></svg> Caixa atualizado</div>
+        </div>
+      </section>
+      <section class="facts" aria-label="Números para entender o MEI no Brasil">
+        <div class="fact"><strong>~15 milhões</strong><p>Ordem de grandeza de MEIs registrados no Brasil nos últimos anos.</p></div>
+        <div class="fact"><strong>R$ 81 mil</strong><p>Limite anual geral do MEI, proporcional no ano de abertura.</p></div>
+        <div class="fact"><strong>Dia 20</strong><p>Vencimento usual do DAS, sujeito ao calendário oficial.</p></div>
+      </section>
+      <section class="section" id="recursos">
+        <header>
+          <span class="eyebrow">O que você acompanha</span>
+          <h2>Da venda à visão do ano</h2>
+          <p>Fez uma venda no Pix ou pagou um fornecedor em dinheiro? Anote na hora para não depender do extrato ou da memória no fim do mês.</p>
+        </header>
+        <div class="grid">
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#wallet"/></svg></span><h3>Caixa em tempo real</h3><p>Registre Pix e dinheiro e veja o saldo, as entradas e as despesas do mês.</p></article>
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#chart"/></svg></span><h3>Limite e projeção anual</h3><p>Veja o faturamento bruto, receba alertas aos 70% e 90% do teto e acompanhe a projeção.</p></article>
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#calendar"/></svg></span><h3>Lembrete do DAS</h3><p>Confira a data estimada e marque o pagamento depois de pagar pela guia oficial.</p></article>
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#flag"/></svg></span><h3>Meta do seu jeito</h3><p>Defina quanto quer faturar por mês e veja quanto falta para chegar lá.</p></article>
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#receipt"/></svg></span><h3>Recibo compartilhável</h3><p>Compartilhe os detalhes do lançamento. É um registro de controle, não um documento fiscal.</p></article>
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#checks"/></svg></span><h3>Movimentações por categoria</h3><p>Encontre vendas e despesas por categoria sem procurar no extrato inteiro.</p></article>
+        </div>
+      </section>
+      <section class="section" id="como-funciona">
+        <header><span class="eyebrow">Experimente em três etapas</span><h2>Teste com um negócio de exemplo</h2></header>
+        <ol class="grid steps">
+          <li class="step"><span class="num" aria-hidden="true">1</span><h3>Entre como demo</h3><p>Explore a confeitaria da Ana Souza, em Recife, sem criar conta.</p></li>
+          <li class="step"><span class="num" aria-hidden="true">2</span><h3>Lance uma venda</h3><p>Registre um Pix e veja o caixa e a meta mudarem na hora.</p></li>
+          <li class="step"><span class="num" aria-hidden="true">3</span><h3>Olhe para frente</h3><p>Confira o DAS, o gráfico de faturamento e o que falta até o teto anual.</p></li>
+        </ol>
+      </section>
+      <section class="final" aria-labelledby="final-title">
+        <div><span class="eyebrow">Projeto Hack Brazil</span><h2 id="final-title">Veja como a demo funciona</h2><p>Abra o repositório para seguir as instruções no Expo Go ou no navegador.</p></div>
+        <a class="button lime" href="https://github.com/Joaovictoreth1/mei-em-dia">Abrir no GitHub <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+      </section>
+    </main>
+    <footer><span><strong>MEI em Dia</strong> · Hack Brazil</span><span><a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor">Portal oficial do MEI</a> · Confirme as regras do seu CNPJ.</span></footer>
+  </div>
+</body>
+</html>
