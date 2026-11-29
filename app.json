@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "MEI em Dia",
+    "slug": "mei-em-dia",
+    "scheme": "meiemdia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}
