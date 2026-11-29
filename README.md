@@ -51,7 +51,9 @@ A chave de IA nunca vai para o navegador. Quando você pergunta ao assistente ou
 
 ### GitHub Pages
 
-Em **Settings → Pages**, selecione **Deploy from a branch**, branch **`gh-pages`** e pasta **`/ (root)`**. Após a primeira publicação, o endereço é **https://joaovictoreth1.github.io/mei-em-dia/**. Ao atualizar `landing/` em `main`, o workflow **Publish landing page** atualiza a branch de publicação e solicita um novo build. O GitHub Pages serve apenas os arquivos estáticos; o assistente desse endereço responde em **Modo local**, sem enviar a pergunta para um servidor.
+Em **Settings → Pages**, mantenha **GitHub Actions** como fonte. A cada push em `main`, o workflow **Publish landing page** publica a pasta `landing/` no ambiente `github-pages`, sem depender da branch `gh-pages`. Com o workflow na `main`, você também pode executá-lo em **Actions → Publish landing page → Run workflow**.
+
+Após a primeira publicação bem-sucedida, o site estará em **https://joaovictoreth1.github.io/mei-em-dia/**. O GitHub Pages serve apenas os arquivos estáticos; o assistente desse endereço responde em **Modo local**, sem enviar a pergunta para um servidor.
 
 Para verificar também as funções da página e o proxy:
 
