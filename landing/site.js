@@ -303,8 +303,8 @@
     send.disabled = true;
     const timeout = setTimeout(() => controller.abort(), 12_000);
     try {
-      if (location.protocol === 'file:') throw new Error();
-      const response = await fetch('/api/assistente', {
+      if (location.protocol === 'file:' || location.hostname.endsWith('.github.io')) throw new Error();
+      const response = await fetch('./api/assistente', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, context: data }), signal: controller.signal,
       });

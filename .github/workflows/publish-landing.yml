@@ -1,0 +1,42 @@
+name: Publish landing page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'landing/**'
+      - '.github/workflows/publish-landing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-landing
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update gh-pages
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/mei-pages"
+          git worktree add --detach "$target" origin/gh-pages
+          git -C "$target" ls-files -z | xargs -0 -r git -C "$target" rm --
+          git archive HEAD:landing | tar -x -C "$target"
+          touch "$target/.nojekyll"
+          git -C "$target" add -A -- ':(top,glob)**'
+          if ! git -C "$target" diff --cached --quiet; then
+            git -C "$target" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: publica site estático'
+            git -C "$target" push origin HEAD:refs/heads/gh-pages
+          fi
+      - name: Request GitHub Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

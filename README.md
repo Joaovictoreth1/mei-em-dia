@@ -49,6 +49,10 @@ Para NVIDIA NIM, use `AI_PROVIDER=nvidia` e uma chave da NVIDIA com acesso à in
 
 A chave de IA nunca vai para o navegador. Quando você pergunta ao assistente ou clica em **Analisar meu caixa**, o servidor encaminha a pergunta e, se houver um painel ativo, apenas atividade, UF e totais. Nome, negócio, e-mail, cidade e descrições de lançamentos não são enviados automaticamente. Não digite dados pessoais ou bancários no chat. Sem configuração, ou se o provedor falhar, o assistente mostra **Modo local** e responde com as regras do app. As respostas são informações gerais, não orientação contábil.
 
+### GitHub Pages
+
+Em **Settings → Pages**, selecione **Deploy from a branch**, branch **`gh-pages`** e pasta **`/ (root)`**. Após a primeira publicação, o endereço é **https://joaovictoreth1.github.io/mei-em-dia/**. Ao atualizar `landing/` em `main`, o workflow **Publish landing page** atualiza a branch de publicação e solicita um novo build. O GitHub Pages serve apenas os arquivos estáticos; o assistente desse endereço responde em **Modo local**, sem enviar a pergunta para um servidor.
+
 Para verificar também as funções da página e o proxy:
 
 ```sh
