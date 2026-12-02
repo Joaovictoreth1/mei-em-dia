@@ -17,6 +17,18 @@ const files = new Map([
   ['/icons/mei-192.png', ['icons/mei-192.png', 'image/png']],
   ['/icons/mei-512.png', ['icons/mei-512.png', 'image/png']],
   ['/icons/social-preview.png', ['icons/social-preview.png', 'image/png']],
+  ['/img/beleza-480.webp', ['img/beleza-480.webp', 'image/webp']],
+  ['/img/beleza-960.webp', ['img/beleza-960.webp', 'image/webp']],
+  ['/img/caixa-480.webp', ['img/caixa-480.webp', 'image/webp']],
+  ['/img/caixa-960.webp', ['img/caixa-960.webp', 'image/webp']],
+  ['/img/confeitaria-480.webp', ['img/confeitaria-480.webp', 'image/webp']],
+  ['/img/confeitaria-960.webp', ['img/confeitaria-960.webp', 'image/webp']],
+  ['/img/entregas-480.webp', ['img/entregas-480.webp', 'image/webp']],
+  ['/img/entregas-960.webp', ['img/entregas-960.webp', 'image/webp']],
+  ['/img/feira-480.webp', ['img/feira-480.webp', 'image/webp']],
+  ['/img/feira-960.webp', ['img/feira-960.webp', 'image/webp']],
+  ['/img/loja-480.webp', ['img/loja-480.webp', 'image/webp']],
+  ['/img/loja-960.webp', ['img/loja-960.webp', 'image/webp']],
 ]);
 const sharedHeaders = {
   'X-Content-Type-Options': 'nosniff',

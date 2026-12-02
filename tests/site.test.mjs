@@ -42,6 +42,22 @@ async function run(t, options) {
   return 'http://127.0.0.1:' + server.address().port;
 }
 
+test('landing serve as duas resoluções das fotos WebP e inclui ambas no cache offline', async t => {
+  const base = await run(t, { env: {} });
+  const html = await (await fetch(base)).text();
+  const worker = await (await fetch(base + '/service-worker.js')).text();
+  const photos = new Set([...html.matchAll(/\.\/img\/[a-z]+-(?:480|960)\.webp/g)].map(([path]) => path));
+  assert.equal(photos.size, 12);
+  await Promise.all([...photos].map(async path => {
+    const image = await fetch(new URL(path, base));
+    assert.equal(image.status, 200, path);
+    assert.equal(image.headers.get('content-type'), 'image/webp');
+    const bytes = Buffer.from(await image.arrayBuffer());
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(worker.includes("'" + path + "'"), path);
+  }));
+});
+
 test('calcula valores em reais, alerta do limite proporcional e DAS estimado', () => {
   assert.equal(finance.parseAmount('7.390,50'), 739050);
   assert.equal(finance.parseAmount('180.50'), 18050);
