@@ -134,7 +134,7 @@
     <header class="site-nav">
       <a class="logo" href="#" aria-label="MEI em Dia — início"><span class="logo-mark"><svg aria-hidden="true" class="icon"><use href="#checks"/></svg></span> MEI em Dia</a>
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a>
+        <a href="#recursos">Recursos</a><a href="#para-quem">Para quem é</a>
         <button class="button" type="button" data-demo>Acessar a demo <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></button>
         <button class="icon-button theme-toggle" type="button" id="theme-toggle" title="Tema escuro" aria-label="Tema escuro" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#moon"/></svg></button>
       </nav>
@@ -151,25 +151,28 @@
           </div>
           <small>Comece com dados de exemplo. O cadastro da demo fica só neste navegador e não pede senha.</small>
         </div>
-        <div class="mock" aria-hidden="true">
-          <div class="phone">
-            <div class="phone-screen">
-              <div class="notch"></div>
-              <div class="phone-header"><span><span class="phone-app-mark"><svg class="icon"><use href="#checks"/></svg></span> MEI em Dia</span><span class="mock-pill">DEMO</span></div>
-              <h2>Olá, Ana!</h2><p>Confeitaria · Recife, PE</p>
-              <div class="mock-balance"><p>Saldo do mês</p><strong class="sum">R$ 5.612,50</strong><div class="mock-row mock-split"><span>Entradas · <strong>R$ 6.380</strong></span><span>Despesas · R$ 767,50</span></div></div>
-              <div class="mock-card"><div class="mock-row"><strong>Limite anual do MEI</strong><span class="mock-pill">88% utilizado</span></div><div class="mock-bar"></div><p>Atenção ao faturamento do ano.</p></div>
-              <div class="mock-card"><div class="mock-row"><strong>Meta mensal</strong><span class="mock-pill">89%</span></div><div class="mock-bar goal"></div></div>
-              <div class="mock-card"><div class="mock-row"><strong>Guia DAS</strong><span class="mock-pill">Paga</span></div><p>Pagamento registrado.</p></div>
+        <div class="hero-visual">
+          <img class="hero-photo" src="./img/confeitaria-480.webp" srcset="./img/confeitaria-480.webp 480w, ./img/confeitaria-960.webp 960w" sizes="(max-width: 690px) 80vw, 480px" width="480" height="320" fetchpriority="high" alt="Confeiteira preparando doces em uma bancada de cozinha">
+          <div class="mock" aria-hidden="true">
+            <div class="phone">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="phone-header"><span><span class="phone-app-mark"><svg class="icon"><use href="#checks"/></svg></span> MEI em Dia</span><span class="mock-pill">DEMO</span></div>
+                <h2>Olá, Ana!</h2><p>Confeitaria · Recife, PE</p>
+                <div class="mock-balance"><p>Saldo do mês</p><strong class="sum" id="mock-sum">R$ 5.612,50</strong><div class="mock-row mock-split"><span>Entradas · <strong>R$ 6.380</strong></span><span>Despesas · R$ 767,50</span></div></div>
+                <div class="mock-card"><div class="mock-row"><strong>Limite anual do MEI</strong><span class="mock-pill">88% utilizado</span></div><div class="mock-bar"></div><p>Atenção ao faturamento do ano.</p></div>
+                <div class="mock-card"><div class="mock-row"><strong>Meta mensal</strong><span class="mock-pill">89%</span></div><div class="mock-bar goal"></div></div>
+                <div class="mock-card"><div class="mock-row"><strong>Guia DAS</strong><span class="mock-pill">Paga</span></div><p>Pagamento registrado.</p></div>
+              </div>
             </div>
+            <div class="float-tag"><svg class="icon"><use href="#checks"/></svg><span>Pix registrado <strong>+ R$ 180,00</strong></span></div>
           </div>
-          <div class="float-tag"><svg class="icon"><use href="#checks"/></svg> Caixa atualizado</div>
         </div>
       </section>
       <section class="facts" aria-label="Números para entender o MEI no Brasil">
-        <div class="fact"><strong>~15 milhões</strong><p>Ordem de grandeza de MEIs registrados no Brasil nos últimos anos.</p></div>
-        <div class="fact"><strong>R$ 81 mil</strong><p>Limite anual geral do MEI, proporcional no ano de abertura.</p></div>
-        <div class="fact"><strong>Dia 20</strong><p>Vencimento usual do DAS, sujeito ao calendário oficial.</p></div>
+        <div class="fact"><strong>~<span data-count="15">15</span> milhões</strong><p>Ordem de grandeza de MEIs registrados no Brasil nos últimos anos.</p></div>
+        <div class="fact"><strong>R$ <span data-count="81">81</span> mil</strong><p>Limite anual geral do MEI, proporcional no ano de abertura.</p></div>
+        <div class="fact"><strong>Dia <span data-count="20">20</span></strong><p>Vencimento usual do DAS, sujeito ao calendário oficial.</p></div>
       </section>
       <section class="section" id="recursos">
         <header>
@@ -182,8 +185,21 @@
           <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#chart"/></svg></span><h3>Limite e projeção anual</h3><p>Veja o faturamento bruto, receba alertas aos 70% e 90% do teto e acompanhe a projeção.</p></article>
           <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#calendar"/></svg></span><h3>Lembrete do DAS</h3><p>Confira a data estimada e marque o pagamento depois de pagar pela guia oficial.</p></article>
           <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#flag"/></svg></span><h3>Meta do seu jeito</h3><p>Defina quanto quer faturar por mês e veja quanto falta para chegar lá.</p></article>
-          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#receipt"/></svg></span><h3>Recibo compartilhável</h3><p>Compartilhe os detalhes do lançamento. É um registro de controle, não um documento fiscal.</p></article>
+          <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#receipt"/></svg></span><h3>CSV e relatório mensal</h3><p>Exporte seus lançamentos ou imprima um resumo do mês para guardar como PDF.</p></article>
           <article class="feature"><span class="mark"><svg aria-hidden="true" class="icon"><use href="#checks"/></svg></span><h3>Movimentações por categoria</h3><p>Encontre vendas e despesas por categoria sem procurar no extrato inteiro.</p></article>
+        </div>
+      </section>
+      <section class="section" id="para-quem">
+        <header><span class="eyebrow">Para quem é</span><h2>Cada negócio tem seu ritmo</h2><p>Veja como a ferramenta se encaixa em rotinas diferentes. As fotos ilustram situações do dia a dia.</p></header>
+        <ul class="audience-track" id="audience-track" tabindex="0" aria-label="Exemplos de negócios">
+          <li class="audience-card"><img src="./img/feira-480.webp" srcset="./img/feira-480.webp 480w, ./img/feira-960.webp 960w" sizes="(max-width: 575px) 80vw, (max-width: 850px) 44vw, 360px" width="480" height="320" loading="lazy" decoding="async" alt="Pessoas caminhando entre barracas da feira do Largo da Epatur, em Porto Alegre"><div><h3>Feiras e comércio de rua</h3><p>Separe as vendas em Pix e dinheiro antes de fechar a banca.</p></div></li>
+          <li class="audience-card"><img src="./img/beleza-480.webp" srcset="./img/beleza-480.webp 480w, ./img/beleza-960.webp 960w" sizes="(max-width: 575px) 80vw, (max-width: 850px) 44vw, 360px" width="480" height="320" loading="lazy" decoding="async" alt="Profissional secando o cabelo de uma cliente no salão"><div><h3>Beleza e atendimento</h3><p>Anote o que entrou por atendimento e o que saiu com produtos.</p></div></li>
+          <li class="audience-card"><img src="./img/entregas-480.webp" srcset="./img/entregas-480.webp 480w, ./img/entregas-960.webp 960w" sizes="(max-width: 575px) 80vw, (max-width: 850px) 44vw, 360px" width="480" height="320" loading="lazy" decoding="async" alt="Entregador segurando uma encomenda e olhando o celular"><div><h3>Entregas e serviços</h3><p>Acompanhe os ganhos do dia e registre os gastos de cada rota.</p></div></li>
+          <li class="audience-card"><img src="./img/loja-480.webp" srcset="./img/loja-480.webp 480w, ./img/loja-960.webp 960w" sizes="(max-width: 575px) 80vw, (max-width: 850px) 44vw, 360px" width="480" height="320" loading="lazy" decoding="async" alt="Pessoas organizando roupas em uma arara de loja"><div><h3>Lojas de bairro</h3><p>Some o caixa da semana e acompanhe a distância até a meta do mês.</p></div></li>
+        </ul>
+        <div class="audience-controls" id="audience-controls" hidden>
+          <button class="icon-button" type="button" data-gallery="-1" aria-controls="audience-track" aria-label="Voltar na galeria">←</button>
+          <button class="icon-button" type="button" data-gallery="1" aria-controls="audience-track" aria-label="Avançar na galeria">→</button>
         </div>
       </section>
       <section class="section" id="como-funciona">
@@ -222,6 +238,7 @@
           </form>
         </div>
         <div class="web-card pix-promo">
+          <img src="./img/caixa-480.webp" srcset="./img/caixa-480.webp 480w, ./img/caixa-960.webp 960w" sizes="(max-width: 575px) 85vw, 220px" width="480" height="320" loading="lazy" decoding="async" alt="Cliente segurando um celular diante do caixa de uma loja">
           <div><h3>Pix Cobrança</h3><p class="fine">Gere um QR Code e um código Pix copia e cola. A chave é processada só neste navegador.</p></div>
           <button class="button secondary" type="button" data-pix>Criar cobrança Pix</button>
         </div>
@@ -279,7 +296,7 @@
       <table><caption>Lançamentos do mês</caption><thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Categoria</th><th scope="col">Pagamento</th><th scope="col">Valor</th></tr></thead><tbody id="print-rows"></tbody></table>
       <p>Registro demonstrativo. Não substitui documento fiscal ou orientação contábil.</p>
     </section>
-    <footer><span><strong>MEI em Dia</strong> · Hack Brazil</span><button class="button secondary" type="button" id="install-app" hidden>Instalar app</button><span><a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor">Portal oficial do MEI</a> · Confirme as regras do seu CNPJ.</span></footer>
+    <footer><span><strong>MEI em Dia</strong> · Hack Brazil</span><button class="button secondary" type="button" id="install-app" hidden>Instalar app</button><a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor">Portal oficial do MEI</a><details class="photo-credits"><summary>Créditos das fotos</summary><p><a href="https://www.pexels.com/photo/3983571/">Confeitaria</a>, <a href="https://www.pexels.com/photo/3993471/">salão</a>, <a href="https://www.pexels.com/photo/7363192/">entrega</a> e <a href="https://www.pexels.com/photo/5709656/">loja</a> (<a href="https://www.pexels.com/license/">Pexels</a>); <a href="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d">pagamento no balcão</a> (<a href="https://unsplash.com/license">Unsplash</a>); <a href="https://commons.wikimedia.org/wiki/File:Feira_Livre_(Largo_da_Epatur,_Porto_Alegre,_Brasil).jpg">Feira Livre no Largo da Epatur</a>, Eugenio Hansen, OFS (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>). Imagens recortadas e convertidas para WebP; não representam clientes.</p></details></footer>
   </div>
   <dialog id="signup" aria-labelledby="signup-title">
     <form id="signup-form">

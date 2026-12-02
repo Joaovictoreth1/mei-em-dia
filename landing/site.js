@@ -62,6 +62,53 @@
     finally { installPrompt = null; $('install-app').hidden = true; }
   });
   window.addEventListener('appinstalled', () => { installPrompt = null; $('install-app').hidden = true; });
+
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const audienceTrack = $('audience-track');
+  const galleryButtons = [...document.querySelectorAll('[data-gallery]')];
+  const updateGallery = () => {
+    const end = audienceTrack.scrollWidth - audienceTrack.clientWidth;
+    $('audience-controls').hidden = end <= 1;
+    galleryButtons[0].setAttribute('aria-disabled', String(audienceTrack.scrollLeft <= 1));
+    galleryButtons[1].setAttribute('aria-disabled', String(audienceTrack.scrollLeft >= end - 1));
+  };
+  for (const button of galleryButtons) button.addEventListener('click', () => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    const step = audienceTrack.children[1].offsetLeft - audienceTrack.children[0].offsetLeft;
+    audienceTrack.scrollBy({ left: step * Number(button.dataset.gallery), behavior: motionPreference.matches ? 'instant' : 'smooth' });
+  });
+  audienceTrack.addEventListener('scroll', updateGallery, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(updateGallery).observe(audienceTrack);
+  else window.addEventListener('resize', updateGallery);
+  updateGallery();
+
+  function countUp(node, from, to, format, duration) {
+    const start = performance.now();
+    function frame(now) {
+      const progress = Math.min(1, (now - start) / duration);
+      if (motionPreference.matches || progress === 1) { node.textContent = format(to); return; }
+      node.textContent = format(Math.round(from + (to - from) * (1 - (1 - progress) ** 3)));
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        reveal.unobserve(target);
+        if (motionPreference.matches) continue;
+        if (target.classList.contains('hero-visual')) countUp($('mock-sum'), 543250, 561250, F.brl, 1150);
+        else {
+          target.classList.add('landing-reveal');
+          for (const counter of target.querySelectorAll('[data-count]')) {
+            countUp(counter, 0, Number(counter.dataset.count), String, 850);
+          }
+        }
+      }
+    }, { threshold: 0.12 });
+    for (const target of document.querySelectorAll('#landing > :not(.hero), .hero-visual')) reveal.observe(target);
+  }
   const appendOptions = (select, choices) => choices.forEach(value => select.add(new Option(value, value)));
   appendOptions(input('signup-form', 'uf'), F.UF);
   appendOptions($('category-filter'), [...F.CATEGORIES.income, ...F.CATEGORIES.expense]);

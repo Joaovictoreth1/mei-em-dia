@@ -1,8 +1,15 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'mei-em-dia:' + scope.pathname + ':';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2';
 const paths = ['./', './index.html', './site.css', './site.js', './finance.js', './tools.js',
-  './vendor/qrcode.js', './manifest.webmanifest', './icons/mei-192.png', './icons/mei-512.png'];
+  './vendor/qrcode.js', './manifest.webmanifest', './icons/mei.svg', './icons/mei-192.png', './icons/mei-512.png',
+  './img/beleza-480.webp', './img/beleza-960.webp',
+  './img/caixa-480.webp', './img/caixa-960.webp',
+  './img/confeitaria-480.webp', './img/confeitaria-960.webp',
+  './img/entregas-480.webp', './img/entregas-960.webp',
+  './img/feira-480.webp', './img/feira-960.webp',
+  './img/loja-480.webp', './img/loja-960.webp',
+];
 const assets = new Set(paths.map(path => new URL(path, scope).href));
 const home = new URL('./', scope).href;
 

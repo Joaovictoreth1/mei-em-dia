@@ -14,7 +14,9 @@
 
 O MEI em Dia ajuda o microempreendedor a separar entradas e despesas, acompanhar a meta do mês e perceber cedo quando o faturamento se aproxima do teto. O site abre uma demo com dados fictícios personalizados, sem senha; o aplicativo Expo inclui uma demo de um toque com Ana Souza, confeiteira em Recife (PE).
 
-![Demonstração do site: cadastro, painel, tema escuro e cobrança Pix](docs/media/site-demo.webp)
+![Abertura animada do site e galeria de exemplos de negócios](docs/media/site-abertura.webp)
+
+Veja também a [demo do cadastro, painel, tema escuro e Pix](docs/media/site-demo.webp).
 
 | Painel e resumo do caixa | Tema escuro | Cobrança Pix |
 | --- | --- | --- |
@@ -31,6 +33,14 @@ O MEI em Dia ajuda o microempreendedor a separar entradas e despesas, acompanhar
 | Instalar o PWA em navegadores compatíveis, usar o site offline após a primeira visita e alternar entre temas claro e escuro. | — |
 
 O gerador Pix cria um código, mas **não recebe nem confirma pagamentos**. A chave é processada no navegador e não faz parte dos dados salvos. Use chaves fictícias durante a demonstração e não pague os códigos de exemplo. O registro de DAS não paga a guia. O limite anual geral de R$ 81.000 pode ser proporcional no ano de abertura; calendário, valor e regras devem ser confirmados na fonte oficial. A projeção, o assistente e os relatórios não substituem orientação contábil.
+
+### Créditos das fotos
+
+- [Confeitaria](https://www.pexels.com/photo/3983571/), [salão](https://www.pexels.com/photo/3993471/), [entrega](https://www.pexels.com/photo/7363192/) e [loja](https://www.pexels.com/photo/5709656/): [licença Pexels](https://www.pexels.com/license/).
+- [Pagamento no balcão](https://images.unsplash.com/photo-1556742049-0cfed4f6a45d): [licença Unsplash](https://unsplash.com/license).
+- [Feira Livre no Largo da Epatur, Porto Alegre](https://commons.wikimedia.org/wiki/File:Feira_Livre_(Largo_da_Epatur,_Porto_Alegre,_Brasil).jpg), Eugenio Hansen, OFS: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+
+As imagens foram recortadas e convertidas para WebP. Não são clientes nem depoimentos sobre o MEI em Dia.
 
 ## Arquitetura
 
