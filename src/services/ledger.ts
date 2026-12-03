@@ -4,6 +4,7 @@ import { useMeiStore } from '../store/useMeiStore';
 import type { Transaction } from '../utils/finance';
 import { seedTransactions } from '../utils/seed';
 import { supabase, useSession } from './supabase';
+import { loadTransactions } from './transactions';
 
 const demoSeed = seedTransactions();
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -37,12 +38,11 @@ export function useLedger() {
     queryFn: async (): Promise<Ledger> => {
       if (!supabase || !userId) throw new Error('Conta indisponível');
       const [transactions, payments] = await Promise.all([
-        supabase.from('transactions').select('id,title,kind,cents,category,method,date')
-          .eq('owner', userId).order('date', { ascending: false }).order('created_at', { ascending: false }),
+        loadTransactions(supabase, userId),
         supabase.from('das_payments').select('month').eq('owner', userId),
       ]);
-      if (transactions.error || payments.error) throw new Error('Não foi possível carregar o caixa');
-      return { transactions: transactions.data as Transaction[], paidMonths: payments.data.map((row) => row.month) };
+      if (payments.error) throw new Error('Não foi possível carregar o caixa');
+      return { transactions, paidMonths: payments.data.map((row) => row.month) };
     },
     retry: false,
   });
