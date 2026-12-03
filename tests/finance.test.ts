@@ -15,6 +15,13 @@ test('mantém a data local ao marcar o mês da guia ou lançar uma venda', () =>
   assert.equal(monthKey(date), '2026-01');
 });
 
+test('não transforma valores negativos colados em lançamentos ou metas positivas', () => {
+  for (const input of ['-1250', 'R$ -12,50', '−12,50', '(R$ 12,50)']) {
+    assert.equal(parseCents(input), 0, input);
+  }
+  assert.equal(parseCents('1250'), 1250);
+});
+
 test('calcula saldo, entradas brutas e projeção sem misturar anos ou meses futuros', () => {
   const entry = (date: string, cents: number, kind: Transaction['kind'] = 'entrada'): Transaction =>
     ({ date, cents, kind, id: date + kind, title: 'Bolo', category: 'Vendas', method: 'Pix' });
