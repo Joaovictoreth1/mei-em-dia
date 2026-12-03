@@ -154,3 +154,19 @@ test('proxy retorna status de indisponibilidade sem configuração ou com falha 
   const configured = await run(t, { env: environment, fetcher: async () => new Response('', { status: 401 }) });
   assert.equal((await post(configured, { question })).status, 502);
 });
+
+test('proxy informa os segundos restantes no limite e libera no início da próxima janela', async t => {
+  let now = 0;
+  const base = await run(t, {
+    env: environment,
+    clock: () => now,
+    fetcher: async () => Response.json({ choices: [{ message: { content: 'Confira seu caixa.' } }] }),
+  });
+  for (let n = 0; n < 10; n++) assert.equal((await post(base, { question })).status, 200);
+  now = 56_001;
+  const limited = await post(base, { question });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('retry-after'), '4');
+  now = 60_000;
+  assert.equal((await post(base, { question })).status, 200);
+});
