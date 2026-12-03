@@ -22,7 +22,7 @@ test('não transforma valores negativos colados em lançamentos ou metas positiv
   assert.equal(parseCents('1250'), 1250);
 });
 
-test('calcula saldo, entradas brutas e projeção sem misturar anos ou meses futuros', () => {
+test('calcula saldo, entradas brutas e projeção sem misturar anos ou datas futuras', () => {
   const entry = (date: string, cents: number, kind: Transaction['kind'] = 'entrada'): Transaction =>
     ({ date, cents, kind, id: date + kind, title: 'Bolo', category: 'Vendas', method: 'Pix' });
   const now = new Date(2026, 2, 10);
@@ -31,6 +31,8 @@ test('calcula saldo, entradas brutas e projeção sem misturar anos ou meses fut
     entry('2026-01-02', 60000),
     entry('2026-03-10', 120000),
     entry('2026-03-10', 15000, 'saida'),
+    entry('2026-03-11', 100000),
+    entry('2026-03-11', 20000, 'saida'),
     entry('2026-04-02', 100000),
   ], now);
   assert.deepEqual(report.series, [60000, 0, 120000]);
