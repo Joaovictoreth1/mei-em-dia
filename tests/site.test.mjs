@@ -20,6 +20,32 @@ async function run(t, options) {
   return 'http://127.0.0.1:' + server.address().port;
 }
 
+test('serve os arquivos da página com tipos corretos e aceita HEAD sem conteúdo', async t => {
+  const base = await run(t, { env: {} });
+  for (const [path, type] of [
+    ['/', 'text/html'],
+    ['/site.css', 'text/css'],
+    ['/site.js', 'text/javascript'],
+    ['/finance.js', 'text/javascript'],
+  ]) {
+    const url = base + path + '?v=teste';
+    const get = await fetch(url);
+    assert.equal(get.status, 200, path);
+    assert.equal(get.headers.get('content-type'), type + '; charset=utf-8');
+    assert.equal(get.headers.get('x-content-type-options'), 'nosniff');
+    const body = await get.arrayBuffer();
+    assert.ok(body.byteLength > 0);
+    const head = await fetch(url, { method: 'HEAD' });
+    assert.equal(head.status, 200, path);
+    assert.equal(head.headers.get('content-type'), get.headers.get('content-type'));
+    assert.equal(head.headers.get('content-length'), String(body.byteLength));
+    assert.equal(await head.text(), '');
+  }
+  const invalidMethod = await fetch(base + '/site.js', { method: 'POST' });
+  assert.equal(invalidMethod.status, 405);
+  assert.equal(invalidMethod.headers.get('allow'), 'GET, HEAD');
+});
+
 test('calcula valores em reais, alerta do limite proporcional e DAS estimado', () => {
   assert.equal(finance.parseAmount('7.390,50'), 739050);
   assert.equal(finance.parseAmount('180.50'), 18050);
