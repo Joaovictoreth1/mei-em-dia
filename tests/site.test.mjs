@@ -91,6 +91,34 @@ test('proxy NVIDIA usa a rota NIM e permite configurar o modelo', async t => {
   assert.match((await response.json()).answer, /Acompanhe as entradas e despesas/);
 });
 
+test('proxy reúne todos os blocos de texto visíveis do provedor', async t => {
+  const cases = [
+    ['anthropic', { content: [
+      { type: 'thinking', thinking: 'Não exibir' },
+      { type: 'text', text: 'Confira as entradas.' },
+      { type: 'text', text: 'Compare com as despesas.' },
+    ] }],
+    ['google', { candidates: [{ content: { parts: [
+      { thought: true, text: 'Não exibir' },
+      { functionCall: { name: 'ignored' } },
+      { text: 'Confira as entradas.' },
+      { text: 'Compare com as despesas.' },
+    ] } }] }],
+  ];
+  for (const [provider, payload] of cases) {
+    const base = await run(t, {
+      env: { API_KEY: 'chave-de-teste', AI_PROVIDER: provider },
+      fetcher: async () => Response.json(payload),
+    });
+    const response = await post(base, { question });
+    assert.equal(response.status, 200, provider);
+    const { answer } = await response.json();
+    assert.match(answer, /Confira as entradas\./);
+    assert.match(answer, /Compare com as despesas\./);
+    assert.doesNotMatch(answer, /Não exibir/);
+  }
+});
+
 test('proxy encaminha contexto agregado, não devolve a chave e limita abuso', async t => {
   let attempts = 0;
   const base = await run(t, { env: environment, fetcher: async (url, init) => {
