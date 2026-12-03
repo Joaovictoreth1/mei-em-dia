@@ -37,11 +37,13 @@ O cartão do DAS mostra a última competência encerrada, com o prazo estimado n
 O site é responsivo e não precisa de build. Abra `landing/index.html` para usar a demo local, as calculadoras, o FAQ e as respostas por regras. Para usar o assistente com IA, rode o servidor Node (sem dependências adicionais):
 
 ```sh
-cp .env.example .env
+test -e .env || cp .env.example .env
 node --env-file-if-exists=.env server/index.mjs
 ```
 
-Abra **http://localhost:8091**. Em **Testar a demo**, preencha o cadastro rápido com dados de exemplo. Ele não cria uma conta remota nem envia e-mail; o perfil, a meta e os lançamentos ficam só no navegador. **Sair da demo** mantém o perfil; **Apagar dados desta demo** remove os dados deste navegador.
+Abra **http://127.0.0.1:8091**. O servidor escuta apenas nesta máquina por padrão. Se a porta estiver ocupada, altere `SITE_PORT` no `.env` e abra a URL indicada ao iniciar o servidor. O Node serve a página e `/api/assistente` no mesmo endereço; não é necessário configurar um segundo servidor para o proxy.
+
+Em **Testar a demo**, preencha o cadastro rápido com dados de exemplo. Ele não cria uma conta remota nem envia e-mail; o perfil, a meta e os lançamentos ficam só no navegador. **Sair da demo** mantém o perfil; **Apagar dados desta demo** remove os dados deste navegador.
 
 Para habilitar a IA online, configure `API_KEY` e `AI_PROVIDER` no `.env` local ou no ambiente do servidor. Provedores: `openai`, `anthropic`, `google`, `groq`, `openrouter`, `mistral`, `nvidia` ou `compatible`. `AI_MODEL` permite alterar o modelo padrão. Para uma API compatível com OpenAI sem provedor predefinido, preencha também `AI_BASE_URL` com a URL base HTTPS e `AI_MODEL`. Reinicie o servidor após mudar a configuração.
 
@@ -65,7 +67,7 @@ node --test tests/site.test.mjs
 
 1. Crie um projeto no Supabase e, em **SQL Editor**, execute `supabase/schema.sql` uma vez.
 2. Habilite login com e-mail e senha e crie um usuário em **Authentication → Users**. A interface não inclui cadastro nem recuperação de senha.
-3. Copie `.env.example` para `.env` e preencha `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a URL do projeto e sua chave pública. Não use a chave de serviço. Reinicie o Expo.
+3. Se ainda não tiver um `.env`, crie-o a partir de `.env.example`. Preencha `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a URL do projeto e sua chave pública, sem substituir as configurações do site. Não use a chave de serviço. Reinicie o Expo.
 4. Toque em **Já tenho uma conta** e entre com o usuário criado. A conta começa sem lançamentos e o banco restringe cada registro ao titular (RLS). Os dados simulados nunca são enviados ao banco.
 
 O limite anual geral usado no MVP é R$ 81.000 e pode ser proporcional no ano de abertura. O valor do DAS na demo é fictício; consulte a guia oficial para pagar e confirmar o valor e o vencimento. A projeção é ilustrativa e não substitui orientação contábil.
