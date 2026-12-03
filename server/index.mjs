@@ -44,26 +44,27 @@ function readJson(req) {
   });
 }
 
-function rateLimiter() {
+function rateLimiter(clock) {
   let resetAt = 0, total = 0;
   const clients = new Map();
   return ip => {
-    if (Date.now() >= resetAt) {
-      resetAt = Date.now() + 60_000;
+    const now = clock();
+    if (now >= resetAt) {
+      resetAt = now + 60_000;
       total = 0;
       clients.clear();
     }
     const count = clients.get(ip) ?? 0;
-    if (count >= 10 || total >= 40) return false;
+    if (count >= 10 || total >= 40) return Math.ceil((resetAt - now) / 1000);
     total++;
     clients.set(ip, count + 1);
-    return true;
+    return null;
   };
 }
 
-export function createSite({ env = process.env, fetcher = fetch } = {}) {
+export function createSite({ env = process.env, fetcher = fetch, clock = Date.now } = {}) {
   const config = configure(env);
-  const allow = rateLimiter();
+  const retryAfter = rateLimiter(clock);
   const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (req, res) => {
     const path = (req.url ?? '').split('?')[0];
     if (path === '/api/assistente') {
@@ -75,7 +76,8 @@ export function createSite({ env = process.env, fetcher = fetch } = {}) {
         return json(res, 413, { error: 'Dados acima do tamanho permitido.' });
       }
       if (config.error) return json(res, 503, { error: 'Assistente online indisponível.' });
-      if (!allow(req.socket.remoteAddress ?? 'unknown')) return json(res, 429, { error: 'Limite de perguntas atingido. Tente em instantes.' }, { 'Retry-After': '60' });
+      const wait = retryAfter(req.socket.remoteAddress ?? 'unknown');
+      if (wait !== null) return json(res, 429, { error: 'Limite de perguntas atingido. Tente em instantes.' }, { 'Retry-After': String(wait) });
       let input;
       try { input = sanitizeInput(await readJson(req)); }
       catch (status) { return json(res, status === 413 ? 413 : 400, { error: 'Não foi possível ler a pergunta.' }); }
