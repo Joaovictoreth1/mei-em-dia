@@ -19,7 +19,8 @@ export const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', '
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 export const brl = (cents: number) => currency.format(cents / 100);
-export const parseCents = (text: string) => Number(text.replace(/\D/g, '').slice(0, 9));
+export const parseCents = (text: string) =>
+  /[-−()]/.test(text) ? 0 : Number(text.replace(/\D/g, '').slice(0, 9));
 export const localDate = (date = new Date()) =>
   [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
 export const monthKey = (date = new Date()) => localDate(date).slice(0, 7);
