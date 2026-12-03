@@ -69,6 +69,21 @@ test('soma apenas receitas no teto e transporta a competência do DAS entre anos
   assert.equal(finance.das(new Date(2026, 11, 20), []).days, 1);
 });
 
+test('limita valores em centavos e calcula o teto proporcional em todos os meses de abertura', () => {
+  assert.equal(finance.parseAmount('0,01'), 1);
+  assert.equal(finance.parseAmount('9.999.999,99'), 999_999_999);
+  assert.equal(finance.parseAmount('10.000.000,00'), null);
+  assert.equal(finance.parseAmount('1.23,45'), null);
+  assert.deepEqual(Array.from({ length: 12 }, (_, index) => finance.openingLimit(index + 1)), [
+    8_100_000, 7_425_000, 6_750_000, 6_075_000, 5_400_000, 4_725_000,
+    4_050_000, 3_375_000, 2_700_000, 2_025_000, 1_350_000, 675_000,
+  ]);
+  const december = finance.openingLimit(12);
+  assert.equal(finance.limit(december - 1, december).remaining, 1);
+  assert.equal(finance.limit(december - 1, december).level, 'close');
+  assert.equal(finance.limit(december, december).level, 'reached');
+});
+
 test('configuração rejeita chave sem provedor reconhecível e URLs sem HTTPS', () => {
   assert.match(configure({ API_KEY: 'chave-sem-assinatura' }).error, /Provedor não identificado/);
   assert.match(configure({ ...environment, AI_BASE_URL: 'http://example.test/' }).error, /inválidos/);
