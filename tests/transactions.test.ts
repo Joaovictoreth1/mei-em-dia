@@ -31,6 +31,18 @@ test('carrega todos os lançamentos do titular quando a API limita cada resposta
   assert.deepEqual(offsets, [0, 400, 800]);
 });
 
+test('continua depois de uma página curta quando a API não informa o total', async () => {
+  const entries = [{ id: 'primeiro' }, { id: 'segundo' }];
+  const offsets: number[] = [];
+  const client = mockSupabase(async input => {
+    const offset = Number(new URL(String(input)).searchParams.get('offset'));
+    offsets.push(offset);
+    return Response.json(entries.slice(offset, offset + 1));
+  });
+  assert.deepEqual(await loadTransactions(client, owner), entries);
+  assert.deepEqual(offsets, [0, 1, 2]);
+});
+
 test('não retorna um caixa parcial quando uma página falha', async () => {
   const client = mockSupabase(async input => {
     const offset = Number(new URL(String(input)).searchParams.get('offset'));

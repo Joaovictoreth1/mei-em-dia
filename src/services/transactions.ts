@@ -16,6 +16,6 @@ export async function loadTransactions(client: SupabaseClient, owner: string): P
     total ??= count;
     entries.push(...data);
     offset += data.length;
-    if (!data.length || (total === null ? data.length < pageSize : offset >= total)) return entries;
+    if (!data.length || (total !== null && offset >= total)) return entries;
   }
 }
