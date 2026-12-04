@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, Platform, Share, Text, View } from 'react-native';
 import { brl, fullDateLabel, type Transaction } from '../utils/finance';
+import { shareWebReceipt } from '../utils/shareReceipt';
 import { Button, Card, Feedback, Heading, Screen } from './ui';
 
 export function Receipt({ entry, onClose }: { entry: Transaction; onClose: () => void }) {
@@ -20,11 +21,10 @@ export function Receipt({ entry, onClose }: { entry: Transaction; onClose: () =>
     try {
       if (Platform.OS !== 'web') {
         await Share.share({ title: 'Recibo · MEI em Dia', message });
-      } else if (typeof navigator.share === 'function') {
-        await navigator.share({ title: 'Recibo · MEI em Dia', text: message });
       } else {
-        await navigator.clipboard.writeText(message);
-        setStatus('copied');
+        const result = await shareWebReceipt(navigator, 'Recibo · MEI em Dia', message);
+        if (result === 'copied') setStatus('copied');
+        if (result === 'unavailable') setStatus('error');
       }
     } catch (error) {
       if (!(error instanceof Error) || error.name !== 'AbortError') setStatus('error');
