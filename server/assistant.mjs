@@ -70,6 +70,12 @@ function instruction(context) {
   ].join(' ');
 }
 
+function visibleText(blocks, isVisible) {
+  if (!Array.isArray(blocks)) return '';
+  return blocks.filter(block => typeof block?.text === 'string' && isVisible(block))
+    .map(block => block.text.trim()).filter(Boolean).join('\n');
+}
+
 export async function askProvider(config, input, fetcher = fetch) {
   const { question, context } = input;
   const system = instruction(context);
@@ -93,8 +99,8 @@ export async function askProvider(config, input, fetcher = fetch) {
   const response = await fetcher(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(9000), redirect: 'error' });
   if (!response.ok) throw new Error('Falha no provedor de IA (HTTP ' + response.status + ').');
   const result = await response.json();
-  const answer = config.type === 'anthropic' ? result.content?.find(part => part.type === 'text')?.text :
-    config.type === 'google' ? result.candidates?.[0]?.content?.parts?.find(part => !part.thought)?.text : result.choices?.[0]?.message?.content;
+  const answer = config.type === 'anthropic' ? visibleText(result.content, block => block.type === 'text') :
+    config.type === 'google' ? visibleText(result.candidates?.[0]?.content?.parts, part => !part.thought) : result.choices?.[0]?.message?.content;
   if (typeof answer !== 'string' || !answer.trim()) throw new Error('Provedor retornou resposta vazia.');
   return answer.trim().slice(0, 1300) + '\n\nInformação geral; não substitui orientação contábil.';
 }

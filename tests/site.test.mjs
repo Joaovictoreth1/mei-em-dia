@@ -20,6 +20,32 @@ async function run(t, options) {
   return 'http://127.0.0.1:' + server.address().port;
 }
 
+test('serve os arquivos da página com tipos corretos e aceita HEAD sem conteúdo', async t => {
+  const base = await run(t, { env: {} });
+  for (const [path, type] of [
+    ['/', 'text/html'],
+    ['/site.css', 'text/css'],
+    ['/site.js', 'text/javascript'],
+    ['/finance.js', 'text/javascript'],
+  ]) {
+    const url = base + path + '?v=teste';
+    const get = await fetch(url);
+    assert.equal(get.status, 200, path);
+    assert.equal(get.headers.get('content-type'), type + '; charset=utf-8');
+    assert.equal(get.headers.get('x-content-type-options'), 'nosniff');
+    const body = await get.arrayBuffer();
+    assert.ok(body.byteLength > 0);
+    const head = await fetch(url, { method: 'HEAD' });
+    assert.equal(head.status, 200, path);
+    assert.equal(head.headers.get('content-type'), get.headers.get('content-type'));
+    assert.equal(head.headers.get('content-length'), String(body.byteLength));
+    assert.equal(await head.text(), '');
+  }
+  const invalidMethod = await fetch(base + '/site.js', { method: 'POST' });
+  assert.equal(invalidMethod.status, 405);
+  assert.equal(invalidMethod.headers.get('allow'), 'GET, HEAD');
+});
+
 test('calcula valores em reais, alerta do limite proporcional e DAS estimado', () => {
   assert.equal(finance.parseAmount('7.390,50'), 739050);
   assert.equal(finance.parseAmount('180.50'), 18050);
@@ -43,6 +69,21 @@ test('soma apenas receitas no teto e transporta a competência do DAS entre anos
   assert.equal(finance.das(new Date(2026, 11, 20), []).days, 1);
 });
 
+test('limita valores em centavos e calcula o teto proporcional em todos os meses de abertura', () => {
+  assert.equal(finance.parseAmount('0,01'), 1);
+  assert.equal(finance.parseAmount('9.999.999,99'), 999_999_999);
+  assert.equal(finance.parseAmount('10.000.000,00'), null);
+  assert.equal(finance.parseAmount('1.23,45'), null);
+  assert.deepEqual(Array.from({ length: 12 }, (_, index) => finance.openingLimit(index + 1)), [
+    8_100_000, 7_425_000, 6_750_000, 6_075_000, 5_400_000, 4_725_000,
+    4_050_000, 3_375_000, 2_700_000, 2_025_000, 1_350_000, 675_000,
+  ]);
+  const december = finance.openingLimit(12);
+  assert.equal(finance.limit(december - 1, december).remaining, 1);
+  assert.equal(finance.limit(december - 1, december).level, 'close');
+  assert.equal(finance.limit(december, december).level, 'reached');
+});
+
 test('configuração rejeita chave sem provedor reconhecível e URLs sem HTTPS', () => {
   assert.match(configure({ API_KEY: 'chave-sem-assinatura' }).error, /Provedor não identificado/);
   assert.match(configure({ ...environment, AI_BASE_URL: 'http://example.test/' }).error, /inválidos/);
@@ -63,6 +104,34 @@ test('proxy NVIDIA usa a rota NIM e permite configurar o modelo', async t => {
   const response = await post(base, { question, context: sample });
   assert.equal(response.status, 200);
   assert.match((await response.json()).answer, /Acompanhe as entradas e despesas/);
+});
+
+test('proxy reúne todos os blocos de texto visíveis do provedor', async t => {
+  const cases = [
+    ['anthropic', { content: [
+      { type: 'thinking', thinking: 'Não exibir' },
+      { type: 'text', text: 'Confira as entradas.' },
+      { type: 'text', text: 'Compare com as despesas.' },
+    ] }],
+    ['google', { candidates: [{ content: { parts: [
+      { thought: true, text: 'Não exibir' },
+      { functionCall: { name: 'ignored' } },
+      { text: 'Confira as entradas.' },
+      { text: 'Compare com as despesas.' },
+    ] } }] }],
+  ];
+  for (const [provider, payload] of cases) {
+    const base = await run(t, {
+      env: { API_KEY: 'chave-de-teste', AI_PROVIDER: provider },
+      fetcher: async () => Response.json(payload),
+    });
+    const response = await post(base, { question });
+    assert.equal(response.status, 200, provider);
+    const { answer } = await response.json();
+    assert.match(answer, /Confira as entradas\./);
+    assert.match(answer, /Compare com as despesas\./);
+    assert.doesNotMatch(answer, /Não exibir/);
+  }
 });
 
 test('proxy encaminha contexto agregado, não devolve a chave e limita abuso', async t => {
@@ -99,4 +168,20 @@ test('proxy retorna status de indisponibilidade sem configuração ou com falha 
   assert.equal((await post(local, { question })).status, 503);
   const configured = await run(t, { env: environment, fetcher: async () => new Response('', { status: 401 }) });
   assert.equal((await post(configured, { question })).status, 502);
+});
+
+test('proxy informa os segundos restantes no limite e libera no início da próxima janela', async t => {
+  let now = 0;
+  const base = await run(t, {
+    env: environment,
+    clock: () => now,
+    fetcher: async () => Response.json({ choices: [{ message: { content: 'Confira seu caixa.' } }] }),
+  });
+  for (let n = 0; n < 10; n++) assert.equal((await post(base, { question })).status, 200);
+  now = 56_001;
+  const limited = await post(base, { question });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('retry-after'), '4');
+  now = 60_000;
+  assert.equal((await post(base, { question })).status, 200);
 });
