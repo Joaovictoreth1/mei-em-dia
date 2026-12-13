@@ -22,6 +22,13 @@ test('não transforma valores negativos colados em lançamentos ou metas positiv
   assert.equal(parseCents('1250'), 1250);
 });
 
+test('não converte notação científica nem texto colado em valores financeiros', () => {
+  for (const input of ['1e5', '10 reais', 'R$ 25 em 2 parcelas', 'US$ 12,50']) {
+    assert.equal(parseCents(input), 0, input);
+  }
+  assert.equal(parseCents('  R$\u00a012,50  '), 1250);
+});
+
 test('calcula saldo, entradas brutas e projeção sem misturar anos ou datas futuras', () => {
   const entry = (date: string, cents: number, kind: Transaction['kind'] = 'entrada'): Transaction =>
     ({ date, cents, kind, id: date + kind, title: 'Bolo', category: 'Vendas', method: 'Pix' });
