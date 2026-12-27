@@ -92,6 +92,12 @@ test('configuração rejeita chave sem provedor reconhecível e URLs sem HTTPS',
   assert.equal(sanitizeInput({ question, context: { ...sample, annual: '71800' } }), null);
 });
 
+test('sanitização aceita perguntas com 600 caracteres depois de remover espaços', () => {
+  const question = 'x'.repeat(600);
+  assert.deepEqual(sanitizeInput({ question: ' ' + question + ' ' }), { question, context: null });
+  assert.equal(sanitizeInput({ question: '   ' }), null);
+});
+
 test('proxy NVIDIA usa a rota NIM e permite configurar o modelo', async t => {
   const env = { API_KEY: 'chave-de-teste-nvidia', AI_PROVIDER: 'nvidia' };
   assert.equal(configure({ ...env, AI_MODEL: 'google/gemma-3-4b-it' }).model, 'google/gemma-3-4b-it');
