@@ -72,6 +72,12 @@ node --test tests/site.test.mjs
 
 O limite anual geral usado no MVP é R$ 81.000 e pode ser proporcional no ano de abertura. O valor do DAS na demo é fictício; consulte a guia oficial para pagar e confirmar o valor e o vencimento. A projeção é ilustrativa e não substitui orientação contábil.
 
+### Limite de vencimento estimado
+
+O painel estima a data do DAS usando o dia 20 do mês seguinte à competência e
+move sábados e domingos para segunda-feira. Não consulta feriados nem datas
+oficiais; confirme o vencimento na guia antes de pagar.
+
 ## Estrutura e verificações
 
 - `app/`: quatro rotas e composição dos provedores.
