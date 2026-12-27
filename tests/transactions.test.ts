@@ -31,6 +31,16 @@ test('carrega todos os lançamentos do titular quando a API limita cada resposta
   assert.deepEqual(offsets, [0, 400, 800]);
 });
 
+test('não solicita outra página quando o titular ainda não tem lançamentos', async () => {
+  let requests = 0;
+  const client = mockSupabase(async () => {
+    requests += 1;
+    return Response.json([], { headers: { 'Content-Range': '*/0' } });
+  });
+  assert.deepEqual(await loadTransactions(client, owner), []);
+  assert.equal(requests, 1);
+});
+
 test('não retorna um caixa parcial quando uma página falha', async () => {
   const client = mockSupabase(async input => {
     const offset = Number(new URL(String(input)).searchParams.get('offset'));
