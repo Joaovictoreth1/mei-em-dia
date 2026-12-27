@@ -76,6 +76,13 @@ test('acompanha a última competência concluída, inclusive virada de ano e fin
   assert.equal(january.date, '2027-01-20');
 });
 
+test('leva o vencimento de sábado para segunda sem contar horas do dia', () => {
+  const competence = new Date(2026, 4, 1);
+  assert.deepEqual(dasDeadline(competence, new Date(2026, 5, 20, 23, 59)), {
+    date: '2026-06-22', daysLeft: 2,
+  });
+});
+
 test('filtra a categoria sem alterar a ordem e admite resultado vazio', () => {
   const sale: Transaction = { id: 'x', title: 'Bolo', date: '2026-11-10', cents: 3000, kind: 'entrada', category: 'Vendas', method: 'Pix' };
   const expense: Transaction = { ...sale, id: 'y', kind: 'saida', category: 'Embalagens' };
