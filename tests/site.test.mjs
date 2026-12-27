@@ -98,6 +98,13 @@ test('sanitização aceita perguntas com 600 caracteres depois de remover espaç
   assert.equal(sanitizeInput({ question: '   ' }), null);
 });
 
+test('an unavailable assistant response is not cacheable', async t => {
+  const base = await run(t, { env: {} });
+  const response = await post(base, { question });
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
 test('proxy NVIDIA usa a rota NIM e permite configurar o modelo', async t => {
   const env = { API_KEY: 'chave-de-teste-nvidia', AI_PROVIDER: 'nvidia' };
   assert.equal(configure({ ...env, AI_MODEL: 'google/gemma-3-4b-it' }).model, 'google/gemma-3-4b-it');
