@@ -59,6 +59,14 @@ test('mantém os meses sem movimento na série e na média de projeção', () =>
   assert.equal(summary.income, 0);
 });
 
+test('desconsidera despesas ao calcular o faturamento anual', () => {
+  const expense: Transaction = { id: 's', title: 'Material', date: '2026-01-02', cents: 2_000, kind: 'saida', category: 'Outros', method: 'Pix' };
+  const summary = summarize([expense], new Date(2026, 0, 3));
+  assert.equal(summary.balance, -2_000);
+  assert.equal(summary.annual, 0);
+  assert.equal(summary.remaining, YEAR_LIMIT);
+});
+
 test('alerta exatamente nos limiares de 70%, 90% e 100% do teto', () => {
   assert.deepEqual(limitStatus(5_669_999), { percent: 69, level: 'normal' });
   assert.deepEqual(limitStatus(5_670_000), { percent: 70, level: 'watch' });
