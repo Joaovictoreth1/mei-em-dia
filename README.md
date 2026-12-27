@@ -84,3 +84,7 @@ O limite anual geral usado no MVP é R$ 81.000 e pode ser proporcional no ano de
 npm run typecheck
 npm test
 ```
+
+O workflow **Verify app and landing** executa esses checks com Node.js 24 em
+pull requests e pushes para `main` ou `devin/**`. Ele não publica o site nem
+precisa de credenciais do Supabase ou de provedores de IA.
