@@ -51,6 +51,14 @@ test('calcula saldo, entradas brutas e projeção sem misturar anos ou datas fut
   assert.equal(summarize([], now).projected, 0);
 });
 
+test('mantém os meses sem movimento na série e na média de projeção', () => {
+  const entry: Transaction = { id: 'a', title: 'Venda', date: '2026-02-10', cents: 30_000, kind: 'entrada', category: 'Vendas', method: 'Pix' };
+  const summary = summarize([entry], new Date(2026, 2, 15));
+  assert.deepEqual(summary.series, [0, 30_000, 0]);
+  assert.equal(summary.projected, 120_000);
+  assert.equal(summary.income, 0);
+});
+
 test('alerta exatamente nos limiares de 70%, 90% e 100% do teto', () => {
   assert.deepEqual(limitStatus(5_669_999), { percent: 69, level: 'normal' });
   assert.deepEqual(limitStatus(5_670_000), { percent: 70, level: 'watch' });
