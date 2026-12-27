@@ -98,6 +98,15 @@ test('sanitização aceita perguntas com 600 caracteres depois de remover espaç
   assert.equal(sanitizeInput({ question: '   ' }), null);
 });
 
+test('landing and assistant advertise different supported methods', async t => {
+  const base = await run(t, { env: {} });
+  for (const [path, method, allowed] of [['/', 'POST', 'GET, HEAD'], ['/api/assistente', 'GET', 'POST']]) {
+    const response = await fetch(base + path, { method });
+    assert.equal(response.status, 405);
+    assert.equal(response.headers.get('allow'), allowed);
+  }
+});
+
 test('an unavailable assistant response is not cacheable', async t => {
   const base = await run(t, { env: {} });
   const response = await post(base, { question });
